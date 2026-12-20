@@ -4393,6 +4393,7 @@ body.th-w #win{background:radial-gradient(circle at 38% 62%,#fff,#efe6d0 72%);co
 body.th-b #win{background:radial-gradient(circle at 38% 62%,#1c1c1c,#000 72%);color:#f2f2f2}
 body.th-w #wsub{color:#2b2118}body.th-w .vl,body.th-w .ww{color:#8a5a00;text-shadow:none}
 </style>
+<style>@media (orientation:portrait){body.land #app{left:var(--aw,100dvw);width:var(--ah,100dvh);height:var(--aw,100dvw)}}</style>
 <script>
 (function(){
 var WM=0;
@@ -4401,8 +4402,9 @@ function setW(n){WM=n;try{localStorage.setItem('wins',n)}catch(e){}}
 function updHW(){var e=$('hwn');if(e)e.textContent=getW()}
 $('home').insertAdjacentHTML('afterbegin',"<div id='hw'>🏆 عدد مرات الفوز<b id='hwn'>0</b></div>");
 $('wsub').insertAdjacentHTML('afterend',"<div id='wcnt'></div>");
-window.layout=function(){var a=$('app'),wd=a.clientWidth>a.clientHeight,c=document.body.classList;c.toggle('wd',wd);c.toggle('pt',!wd);fitLad()};
+window.layout=function(){var de=document.documentElement.style;de.setProperty('--ah',window.innerHeight+'px');de.setProperty('--aw',window.innerWidth+'px');var a=$('app'),wd=a.clientWidth>a.clientHeight,c=document.body.classList;c.toggle('wd',wd);c.toggle('pt',!wd);fitLad()};
 function fitLad(){var l=$('lad');if(!l||!G||!G.N)return;l.style.fontSize=Math.max(7,Math.min(18,((l.clientHeight||300)/G.N)*.52))+'px'}
+MU.addEventListener('error',function(){if(MU._blob)return;MU._blob=1;try{var b=atob(String(MUSRC).split(',')[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);MU.src=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));MU.load();if(S.cur!='mg')playM()}catch(e){}});
 var _show=show;
 show=function(id){var c=document.body.classList;
  if(['intro','home','cats','lvls','mode','end'].indexOf(id)>=0)c.remove('land');
