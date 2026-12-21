@@ -5051,5 +5051,28 @@ body.pt #mg #llife #lfsh b{
   body.land #mg #llife #lfsh b{font-size:14px!important}
 }
 </style>
+<script id="cats-fix">
+(function(){
+ var bad='أربعاً وثمانين|أفسس|بيت صيدا|تسالونيكي|تيمان|جنيسارت|رومية|سبعة|ستة أشهر|طرسوس|عناثوث|ألقوش|قورنثوس|لستره|مورشة|نينوى|يزرعيل|شوح|عشتروت|الغربان|قريب|كاهن|صيادان|التوأم|جبار صيد أمام الرب'.split('|');
+ function ev(q){return q[0]=='o'?'c':(/إنجيل|يسوع|الرب|المسيح|يوحنا المعمدان/.test(q[3])?'c':'e')}
+ Q.forEach(function(q){
+  var t=q[3];
+  if(q[1]=='w'&&/^(ماذا|بماذا)/.test(t))q[1]='v';
+  else if(q[1]=='h'&&bad.indexOf(q[4])>=0)q[1]=ev(q);
+  else if(q[1]=='i'){
+   if(/مناسبة|حين قال المزمور|آخر قاضٍ|لم يوجه إليهما/.test(t))q[1]=q[0]=='o'?'c':'e';
+   else q[1]='x';
+  }
+  if(/كم (أصحاح|سفر|رسالة|مزمور)|كم عدد (أسفار|رسائل|الرسائل|الأناجيل)/.test(t))q[1]='x';
+ });
+ for(var i=Q.length-1;i>=0;i--)if(/رقم .{0,20}(مزمور|مزامير|سفر)|كم (أصحاح|سفر|مزمور|كاثسما|مقطع)|كم آية/.test(Q[i][3]))Q.splice(i,1);
+ ['o','n','k'].forEach(function(k){CATS[k]=CATS[k].filter(function(c){return c[0]!='i'})});
+})();
+</script>
+<style id="cats-big">
+body #cats #catl .btn{font-size:22px!important;min-height:58px;padding:12px 16px!important}
+body:not(.land) #cats #catl{width:100%;max-width:440px}
+body.land #cats #catl .btn{font-size:21px!important;min-height:54px;padding:8px 14px!important}
+</style>
 </body>
 </html>
