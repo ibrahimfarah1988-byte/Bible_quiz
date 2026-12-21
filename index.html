@@ -154,6 +154,39 @@ body.land .bib-search-row{flex:1}
 body.land .bib-nav-row{flex:1.15}
 body.land .bib-page{max-width:960px;padding:16px 26px 22px;font-size:17.5px;line-height:1.9}
 body.land .bib-ftr{padding:4px 12px}
+/* Built-in full Arabic keyboard inside Bible reader (theme-aware) */
+#bibKb{display:none;flex-direction:column;gap:5px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0));background:linear-gradient(180deg,var(--bg1,#3a0d14),var(--bg2,#12060a));border-top:2px solid var(--gold,#e0b552);box-shadow:0 -6px 18px rgba(0,0,0,.35);flex-shrink:0;direction:rtl;user-select:none;-webkit-user-select:none;touch-action:manipulation;z-index:60}
+#bibKb.on{display:flex}
+.bibkb-row{display:flex;gap:4px;justify-content:center;align-items:stretch;width:100%}
+.bibkb-k{flex:1 1 0;min-width:0;height:40px;padding:0 2px;border-radius:8px;border:1px solid rgba(224,181,82,.45);background:linear-gradient(180deg,var(--a1,#7a2433),var(--a2,#3a0d14));color:var(--atx,#f6ecd2);font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .06s,filter .08s}
+.bibkb-k:active,.bibkb-k.pr{transform:translateY(1px) scale(.96);filter:brightness(1.2)}
+.bibkb-k.fn{flex:1.35 1 0;font-size:13px;font-weight:800;border-color:var(--gold,#e0b552);color:var(--gold,#e0b552);background:var(--panel,rgba(0,0,0,.45))}
+.bibkb-k.del{flex:1.45 1 0;font-size:17px}
+.bibkb-k.sp{flex:3.8 1 0;font-size:14px;font-weight:700}
+.bibkb-k.go{flex:1.75 1 0;font-size:14px;font-weight:800;background:linear-gradient(180deg,var(--gold,#e0b552),#b88922);color:#261206;border-color:var(--gold,#e0b552);text-shadow:none}
+.bibkb-k.x{flex:0.95 1 0;font-size:15px}
+.bibkb-k.act{background:var(--gold,#e0b552);color:#261206;border-color:var(--gold,#e0b552)}
+body.th-w #bibKb{background:linear-gradient(180deg,#f5ebd2,#e6d4ad);box-shadow:0 -4px 14px rgba(80,50,10,.18)}
+body.th-w .bibkb-k{border-color:rgba(122,74,0,.35);box-shadow:0 2px 0 rgba(122,74,0,.2);background:linear-gradient(180deg,#fffaf0,#f1e2bf);color:#2a1808}
+body.th-w .bibkb-k.fn{background:#efe0bc;color:#6b3f00;border-color:rgba(122,74,0,.55)}
+body.th-w .bibkb-k.go{background:linear-gradient(180deg,#c9962c,#9a6b0d);color:#fff;border-color:#7a4a00}
+body.th-w .bibkb-k.act{background:#8a5a00;color:#fff;border-color:#7a4a00}
+body.th-b #bibKb{background:linear-gradient(180deg,#161616,#050505);box-shadow:0 -4px 16px rgba(0,0,0,.8)}
+body.th-b .bibkb-k{border-color:rgba(224,181,82,.38);background:linear-gradient(180deg,#252525,#121212);color:#f2f2f2}
+body.th-b .bibkb-k.fn{background:#181818;color:#e0b552;border-color:rgba(224,181,82,.55)}
+body.th-b .bibkb-k.go{background:linear-gradient(180deg,#e0b552,#b88922);color:#111;border-color:#e0b552}
+body.th-b .bibkb-k.act{background:#e0b552;color:#111}
+body.land #bibKb,.bibkb-land{gap:4px;padding:4px 8px 5px}
+body.land .bibkb-row{gap:4px}
+body.land .bibkb-k{height:33px;font-size:16px;border-radius:7px}
+body.land .bibkb-k.fn,body.land .bibkb-k.sp,body.land .bibkb-k.go{font-size:12.5px}
+body.land #bib:has(#bibKb.on) .bib-ftr{display:none}
+@media (orientation:landscape){
+  #bibKb{gap:4px;padding:4px 8px calc(4px + env(safe-area-inset-bottom,0))}
+  .bibkb-k{height:33px;font-size:16px;border-radius:7px}
+  .bibkb-k.fn,.bibkb-k.sp,.bibkb-k.go{font-size:12.5px}
+  #bib:has(#bibKb.on) .bib-ftr{display:none}
+}
 /* Portrait default for category list */
 #catl{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%;max-width:360px}
 /* Single-screen fit for Home / Categories / Intro in landscape (NO clipping, NO scroll!) */
@@ -240,7 +273,7 @@ body.wd #lad .lr{font:700 min(11px,calc((100vmin - 62px) / 34))/1 Roboto,'Segoe 
   </div>
   <div class="bib-tools">
     <div class="bib-search-row">
-      <input type="search" id="bibQ" placeholder="ابحث عن كلمة أو عبارة... (مثلاً: يوحنا، النور)" onkeydown="if(event.key==='Enter')searchBib()">
+      <input type="search" id="bibQ" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ابحث عن كلمة أو عبارة... (مثلاً: يوحنا، النور)" onkeydown="if(event.key==='Enter')searchBib()">
       <button onclick="searchBib()">بحث</button>
       <button id="bibClr" onclick="clearBibSearch()" style="display:none">رجوع</button>
     </div>
@@ -254,6 +287,7 @@ body.wd #lad .lr{font:700 min(11px,calc((100vmin - 62px) / 34))/1 Roboto,'Segoe 
   <div class="bib-body" id="bibBody">
     <div class="bib-load">اضغط لفتح الكتاب المقدس...</div>
   </div>
+  <div id="bibKb" aria-label="لوحة مفاتيح عربية" role="group"></div>
   <div class="bib-ftr">
     <span id="bibPos">—</span>
     <span>اسحب يميناً أو يساراً لتقليب الصفحات</span>
@@ -295,7 +329,7 @@ body.wd #lad .lr{font:700 min(11px,calc((100vmin - 62px) / 34))/1 Roboto,'Segoe 
 <button class="btn" onclick="start(S.vs)">إعادة اللعب</button>
 <button class="btn" onclick="home()">القائمة الرئيسية</button></div>
 
-<div class='scr' id='mg'><button class="back" onclick="clr();show('cats')" aria-label="رجوع" title="رجوع للأقسام"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;pointer-events:none"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div id='lad'></div><div id='mmain'><div id='llife'><button class='lf' id='lff' onclick='useF()'><b>50:50</b>حذف إجابتين</button><button class='lf' id='lfp' onclick='useP()'><b>👥</b>رأي الإخوة</button><button class='lf' id='lfs' onclick='useS()'><b>🔄</b>تبديل السؤال</button></div><div id='mq'></div><div id='poll'></div><div id='mans'></div></div></div>
+<div class='scr' id='mg'><button class="back" onclick="clr();show('cats')" aria-label="رجوع" title="رجوع للأقسام"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;pointer-events:none"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div id='lad'></div><div id='mmain'><div id='llife'><button class='lf' id='lff' onclick='useF()'><b>50:50</b>حذف إجابتين</button><button class='lf' id='lfp' onclick='useP()'><b>👥</b>رأي الإخوة</button><button class='lf' id='lfs' onclick='useS()'><b>🔄</b>تبديل السؤال</button><button class='lf' id='lfsh' onclick='useSh()'><b>🛡️</b>حماية</button></div><div id='mq'></div><div id='poll'></div><div id='mans'></div></div></div>
 <div class='scr' id='lose'><h1>للأسف، أخطأت</h1><h2 id='lq'></h2><div class='sub' id='la' style='font-size:20px'></div><div class='row'><button class='btn' onclick='startQ()'>حاول من جديد</button><button class='btn' onclick='home()'>القائمة الرئيسية</button></div></div>
 <div class='scr' id='win'><h1>مبروك! Congratulations</h1><div class='wrow'><div class='bw'><div class='bk' id='bk'><div class='pg2'></div><div class='pg'></div><div class='cv'><svg viewBox='0 0 60 90' width='44'><g fill='#e0b552'><rect x='25' y='4' width='10' height='82' rx='3'/><rect x='8' y='24' width='44' height='9' rx='3'/></g></svg></div></div></div><div id='wv'></div></div><div class='row'><button class='btn' onclick='startQ()'>العب مرة أخرى</button><button class='btn' onclick='home()'>القائمة الرئيسية</button></div></div>
 <div id="modal"><div class="box"><div>هل تريد الخروج؟<br><small>Do you want to exit?</small></div>
@@ -3843,7 +3877,7 @@ function startQ(){
 }
 function buildLad(){let h='';for(let n=G.N;n>=1;n--)h+=`<div class='lr${n%5==0?' mk':''}' id='lr${n}'>${n}</div>`;const l=$('lad');l.innerHTML=h;l.style.fontSize=Math.max(8,Math.min(15,Math.floor((l.clientHeight||260)/G.N*.62)))+'px'}
 function updLad(){for(let n=1;n<=G.N;n++){const e=$('lr'+n);if(e)e.className='lr'+(n%5==0?' mk':'')+(n-1<G.i?' dn':'')+(n-1==G.i?' cu':'')}}
-function updLife(){['f','p','s'].forEach(k=>{const b=$('lf'+k);b.disabled=!G.life[k];b.classList.toggle('used',!G.life[k])})}
+function updLife(){['f','p','s','sh'].forEach(k=>{const b=$('lf'+k);if(!b)return;const act=(k==='sh'&&G.shield);b.disabled=!G.life[k]&&!act;b.classList.toggle('used',!G.life[k]&&!act);b.classList.toggle('on',act)})}
 function mark(q){if(!G.seen.includes(q[3])){G.seen.push(q[3]);try{localStorage.setItem('seen',JSON.stringify(G.seen))}catch(e){}}}
 function showQ(){
  const q=G.qs[G.i];G.cur=q;G.lock=false;mark(q);
@@ -4231,20 +4265,26 @@ startQ=function(){
   var sc=function(l,p){l.forEach(function(q){if(used[q[3]])return;var s=Math.abs(q[2]-d)*10+Math.random()+p;if(s<bs){bs=s;best=q}})};
   sc(un,0);sc(old,2);if(!best)break;used[best[3]]=1;pk.push(best)}
  pk=pk.map(function(q){return [q[2]+Math.random()*.01,q]}).sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[1]});
- G={N:pk.length,qs:pk,res:un.concat(old).filter(function(q){return !used[q[3]]}),seen:seen,i:0,life:{f:1,p:1,s:1},lock:false};
+ G={N:pk.length,qs:pk,res:un.concat(old).filter(function(q){return !used[q[3]]}),seen:seen,i:0,life:{f:1,p:1,s:1,sh:1},shield:false,lock:false};
  show('mg');buildLad();showQ()};
-showQ=function(){var q=G.qs[G.i];G.cur=q;G.lock=false;mark(q);G.o=sh([[q[4],1],[q[5],0],[q[6],0],[q[7],0]]);var L=['أ','ب','ج','د'];
+showQ=function(){var q=G.qs[G.i];G.cur=q;G.lock=false;G.shield=false;mark(q);G.o=sh([[q[4],1],[q[5],0],[q[6],0],[q[7],0]]);var L=['أ','ب','ج','د'];
  $('mq').innerHTML='<div class="qt"><div id="qtx"></div></div>';
  $('qtx').textContent=q[3];
  $('poll').classList.remove('on');
  $('mans').innerHTML=G.o.map(function(o,i){return "<button class='ma' id='ma"+i+"' onclick='pick("+i+")'><b>"+L[i]+"</b><span>"+o[0]+"</span></button>"}).join('');
  updLad();updLife();fitLad()};
+window.useSh=function(){
+ if(G.lock||!G.life.sh||G.shield)return;
+ G.life.sh=0;G.shield=true;
+ if(snd.reveal)snd.reveal();
+ updLife();
+};
 pick=function(i){
  if(G.lock||$('ma'+i).disabled)return;G.lock=true;snd.click();var b=$('ma'+i);b.classList.add('sel');
- T.push(setTimeout(function(){var ok=G.o[i][1];b.classList.remove('sel');
+ T.push(setTimeout(function(){var ok=G.o[i][1],saved=false;b.classList.remove('sel');
   if(ok){b.classList.add('ok');snd.ok();var n=G.i+1;for(var k=1;k<=G.N;k++){var r=$('lr'+k);if(r)r.className='lr'+(k%5==0?' mk':'')+(k==n?' dn':'')}if(n%5==0)snd.bell()}
-  else{b.classList.add('no');snd.bad();$('ma'+G.o.findIndex(function(o){return o[1]})).classList.add('ok')}
-  T.push(setTimeout(function(){if(ok){G.i++;if(G.i>=G.N)win();else showQ()}else lose()},ok?1400:1800))},900))};
+  else{b.classList.add('no');snd.bad();$('ma'+G.o.findIndex(function(o){return o[1]})).classList.add('ok');if(G.shield){saved=true;G.shield=false;updLife();var n2=G.i+1;for(var k2=1;k2<=G.N;k2++){var r2=$('lr'+k2);if(r2)r2.className='lr'+(k2%5==0?' mk':'')+(k2==n2?' dn':'')}}}
+  T.push(setTimeout(function(){if(ok||saved){G.i++;if(G.i>=G.N)win();else showQ()}else lose()},ok?1400:1800))},900))};
 lose=function(){clr();$('lq').textContent='وصلت إلى السؤال '+(G.i+1)+' من '+G.N;$('la').textContent='الجواب الصحيح: '+G.cur[4];show('lose')};
 var _win=win;
 win=function(){var p=getW();setW(p+1);_win();var c=$('wcnt');c.classList.remove('pop');c.innerHTML='🏆 عدد مرات الفوز<b id="wcn">'+p+'</b>';
@@ -4514,6 +4554,7 @@ snd.bad=function(){[[659.25,0],[523.25,.32],[440,.64]].forEach(function(n){tone(
   };
 
   window.closeBib = function(){
+    hideBibKb();
     document.getElementById('bib').classList.remove('on');
   };
 
@@ -4585,9 +4626,181 @@ snd.bad=function(){[[659.25,0],[523.25,.32],[440,.64]].forEach(function(n){tone(
   };
 
   window.bibGo = function(bi, ci, vi){
+    hideBibKb();
     bIdx = bi; cIdx = ci; hlV = vi;
     renderChapter('slide-next');
   };
+
+  /* Built-in full Arabic keyboard for #bibQ (replaces OS keyboard) */
+  var _kbEl = document.getElementById('bibKb');
+  var _kbQ = document.getElementById('bibQ');
+  var _kbMode = 'ar';
+  var _kbDelT = null, _kbDelI = null;
+  var _KB_LAYOUTS = {
+    ar: [
+      ['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج','د'],
+      ['ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط'],
+      ['ذ','ء','ؤ','ر','لا','ى','ة','و','ز','ظ',{k:'del',t:'⌫'}],
+      [{k:'mode',m:'num',t:'١٢٣'},{k:'mode',m:'hk',t:'أَ'},'،',{k:'sp',t:'مسافة'},'.',{k:'go',t:'بحث'},{k:'hide',t:'✕'}]
+    ],
+    num: [
+      ['1','2','3','4','5','6','7','8','9','0'],
+      ['١','٢','٣','٤','٥','٦','٧','٨','٩','٠'],
+      ['؟','!',':','؛','"',"'",'(',')','-','+','/',{k:'del',t:'⌫'}],
+      [{k:'mode',m:'ar',t:'أبج'},{k:'mode',m:'hk',t:'أَ'},'،',{k:'sp',t:'مسافة'},'.',{k:'go',t:'بحث'},{k:'hide',t:'✕'}]
+    ],
+    hk: [
+      ['أ','إ','آ','ؤ','ئ','ء','ٱ','ى','ـ','لا','لأ','لإ','لآ'],
+      ['َ','ُ','ِ','ّ','ْ','ً','ٌ','ٍ','ٰ','«','»','…'],
+      ['@','#','%','&','*','=','_','[',']','\\','|',{k:'del',t:'⌫'}],
+      [{k:'mode',m:'ar',t:'أبج'},{k:'mode',m:'num',t:'١٢٣'},'،',{k:'sp',t:'مسافة'},'.',{k:'go',t:'بحث'},{k:'hide',t:'✕'}]
+    ]
+  };
+
+  function _kbInsert(ch){
+    if (!_kbQ) return;
+    var s = _kbQ.selectionStart, e = _kbQ.selectionEnd, v = _kbQ.value || '';
+    if (s == null || e == null) { s = e = v.length; }
+    _kbQ.value = v.slice(0, s) + ch + v.slice(e);
+    var p = s + ch.length;
+    try { _kbQ.setSelectionRange(p, p); } catch(err){}
+  }
+
+  function _kbBackspace(){
+    if (!_kbQ) return;
+    var s = _kbQ.selectionStart, e = _kbQ.selectionEnd, v = _kbQ.value || '';
+    if (s == null || e == null) { s = e = v.length; }
+    if (s !== e) {
+      _kbQ.value = v.slice(0, s) + v.slice(e);
+      try { _kbQ.setSelectionRange(s, s); } catch(err){}
+    } else if (s > 0) {
+      _kbQ.value = v.slice(0, s - 1) + v.slice(e);
+      try { _kbQ.setSelectionRange(s - 1, s - 1); } catch(err){}
+    }
+  }
+
+  function _kbStopDel(){
+    if (_kbDelT) { clearTimeout(_kbDelT); _kbDelT = null; }
+    if (_kbDelI) { clearInterval(_kbDelI); _kbDelI = null; }
+  }
+
+  function _renderKb(){
+    if (!_kbEl) return;
+    var rows = _KB_LAYOUTS[_kbMode] || _KB_LAYOUTS.ar;
+    _kbEl.innerHTML = '';
+    rows.forEach(function(row){
+      var rd = document.createElement('div');
+      rd.className = 'bibkb-row';
+      row.forEach(function(item){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.tabIndex = -1;
+        if (typeof item === 'string') {
+          b.className = 'bibkb-k';
+          b.textContent = item;
+          b.addEventListener('pointerdown', function(ev){
+            ev.preventDefault();
+            b.classList.add('pr');
+            _kbInsert(item);
+          });
+          b.addEventListener('pointerup', function(){ b.classList.remove('pr'); });
+          b.addEventListener('pointerleave', function(){ b.classList.remove('pr'); });
+          b.addEventListener('pointercancel', function(){ b.classList.remove('pr'); });
+        } else if (item.k === 'del') {
+          b.className = 'bibkb-k fn del';
+          b.textContent = item.t;
+          b.setAttribute('aria-label', 'حذف');
+          b.addEventListener('pointerdown', function(ev){
+            ev.preventDefault();
+            b.classList.add('pr');
+            _kbBackspace();
+            _kbStopDel();
+            _kbDelT = setTimeout(function(){
+              _kbDelI = setInterval(_kbBackspace, 65);
+            }, 380);
+          });
+          ['pointerup','pointerleave','pointercancel'].forEach(function(en){
+            b.addEventListener(en, function(){ b.classList.remove('pr'); _kbStopDel(); });
+          });
+        } else if (item.k === 'sp') {
+          b.className = 'bibkb-k sp';
+          b.textContent = item.t;
+          b.addEventListener('pointerdown', function(ev){
+            ev.preventDefault();
+            b.classList.add('pr');
+            _kbInsert(' ');
+          });
+          ['pointerup','pointerleave','pointercancel'].forEach(function(en){
+            b.addEventListener(en, function(){ b.classList.remove('pr'); });
+          });
+        } else if (item.k === 'mode') {
+          b.className = 'bibkb-k fn' + (_kbMode === item.m ? ' act' : '');
+          b.textContent = item.t;
+          b.addEventListener('pointerdown', function(ev){
+            ev.preventDefault();
+            _kbMode = item.m;
+            _renderKb();
+          });
+        } else if (item.k === 'go') {
+          b.className = 'bibkb-k go';
+          b.textContent = item.t;
+          b.addEventListener('pointerdown', function(ev){
+            ev.preventDefault();
+            hideBibKb();
+            if (window.searchBib) window.searchBib();
+          });
+        } else if (item.k === 'hide') {
+          b.className = 'bibkb-k fn x';
+          b.textContent = item.t;
+          b.setAttribute('aria-label', 'إخفاء لوحة المفاتيح');
+          b.addEventListener('pointerdown', function(ev){
+            ev.preventDefault();
+            hideBibKb();
+          });
+        }
+        rd.appendChild(b);
+      });
+      _kbEl.appendChild(rd);
+    });
+  }
+
+  function showBibKb(){
+    if (!_kbEl) return;
+    if (!_kbEl.firstChild) _renderKb();
+    _kbEl.classList.add('on');
+  }
+  function hideBibKb(){
+    _kbStopDel();
+    if (_kbEl) _kbEl.classList.remove('on');
+    if (_kbQ && document.activeElement === _kbQ) { try { _kbQ.blur(); } catch(err){} }
+  }
+  window.showBibKb = showBibKb;
+  window.hideBibKb = hideBibKb;
+
+  if (_kbQ) {
+    _kbQ.addEventListener('focus', showBibKb);
+    _kbQ.addEventListener('click', showBibKb);
+  }
+  var _bibBodyEl = document.getElementById('bibBody');
+  if (_bibBodyEl) {
+    _bibBodyEl.addEventListener('pointerdown', function(){
+      if (_kbEl && _kbEl.classList.contains('on')) hideBibKb();
+    });
+  }
+  var _origClearBibSearch = window.clearBibSearch;
+  if (typeof _origClearBibSearch === 'function') {
+    window.clearBibSearch = function(){
+      hideBibKb();
+      return _origClearBibSearch.apply(this, arguments);
+    };
+  }
+  var _origSearchBib = window.searchBib;
+  if (typeof _origSearchBib === 'function') {
+    window.searchBib = function(){
+      hideBibKb();
+      return _origSearchBib.apply(this, arguments);
+    };
+  }
 })();
 </script>
 
@@ -4744,6 +4957,99 @@ body.wd #mg #mmain{padding-bottom:12px!important}
 body.wd #mg:not(:has(#poll.on)) #mq{flex:1 1 0!important;max-height:none!important}
 body.wd #mg:not(:has(#poll.on)) #mans{flex-shrink:0;grid-auto-rows:minmax(68px,auto);gap:10px!important}
 body.wd #mg #lad{position:relative;top:-7px}
+</style>
+<style id="shield-life-fix">
+/* Active shield lifeline highlight (theme-aware) */
+.lf.on{opacity:1!important;text-decoration:none!important;background:rgba(224,181,82,.26)!important;border-color:var(--gold,#e0b552)!important;box-shadow:0 0 12px rgba(224,181,82,.65)!important;animation:shPulse 1.3s ease-in-out infinite alternate}
+@keyframes shPulse{from{box-shadow:0 0 8px rgba(224,181,82,.45)}to{box-shadow:0 0 16px rgba(224,181,82,.95)}}
+body.th-w .lf.on{background:#f7df94!important;color:#2a1808!important;border-color:#7a4a00!important}
+body.th-w .lf.on b{color:#6b3f00!important}
+body.th-b .lf.on{background:#2d2410!important;color:#f6ecd2!important;border-color:#e0b552!important}
+
+/* Portrait: neat 2x2 grid for the 4 lifelines so nothing wraps awkwardly or overlaps */
+body.pt #mg #llife{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:6px!important;
+  margin:0!important;
+  width:100%!important;
+}
+body.pt #mg #llife .lf{
+  width:100%!important;
+  justify-content:center!important;
+  padding:5px 8px!important;
+  font-size:12px!important;
+  white-space:nowrap!important;
+}
+body.pt #mg #llife .lf b{font-size:12px!important}
+
+/* Landscape (real & CSS-rotated): single tidy row centered between .back (left) and top-right buttons */
+body.wd #mg #llife{
+  margin:0 112px 6px 46px!important;
+  gap:7px!important;
+  justify-content:center!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+}
+body.land #mg #llife,
+body.land.wd #mg #llife{
+  margin:4px 168px 6px 46px!important;
+  gap:6px!important;
+  justify-content:center!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+}
+body.wd #mg #llife .lf,
+body.land #mg #llife .lf,
+body.land.wd #mg #llife .lf{
+  font-size:12px!important;
+  padding:5px 9px!important;
+  gap:4px!important;
+  border-width:1.6px!important;
+  white-space:nowrap!important;
+  flex-shrink:1!important;
+  min-width:0!important;
+}
+body.wd #mg #llife .lf b,
+body.land #mg #llife .lf b,
+body.land.wd #mg #llife .lf b{
+  font-size:11.5px!important;
+}
+@media (max-width:740px){
+  body.wd #mg #llife{margin:0 96px 6px 42px!important;gap:4px!important}
+  body.wd #mg #llife .lf{font-size:10.5px!important;padding:4px 6px!important;gap:3px!important}
+  body.wd #mg #llife .lf b{font-size:10.5px!important}
+}
+@media (orientation:portrait){
+  body.land #mg #llife{margin:4px 166px 6px 44px!important;gap:5px!important}
+  body.land #mg #llife .lf{font-size:11px!important;padding:4px 7px!important;gap:3px!important}
+  body.land #mg #llife .lf b{font-size:11px!important}
+}
+/* Slightly larger frame, label & shield icon for #lfsh only */
+#mg #llife #lfsh{
+  padding:6px 13px!important;
+  font-size:13.5px!important;
+  gap:5px!important;
+}
+#mg #llife #lfsh b{
+  font-size:15px!important;
+  line-height:1!important;
+}
+body.pt #mg #llife #lfsh{
+  padding:7px 11px!important;
+  font-size:14px!important;
+}
+body.pt #mg #llife #lfsh b{
+  font-size:15.5px!important;
+}
+@media (max-width:740px){
+  body.wd #mg #llife #lfsh{padding:5px 9px!important;font-size:12px!important}
+  body.wd #mg #llife #lfsh b{font-size:13.5px!important}
+}
+@media (orientation:portrait){
+  body.land #mg #llife #lfsh{padding:5px 10px!important;font-size:12.5px!important}
+  body.land #mg #llife #lfsh b{font-size:14px!important}
+}
 </style>
 </body>
 </html>
