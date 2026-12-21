@@ -4738,5 +4738,12 @@ body.wd #mg:has(#poll.on) .ma{min-height:40px;padding:3px 12px;font-size:17px;li
 body.th-w .ma.sel:not(.ok):not(.no){background:#f7df94!important;border-color:#c9992e!important;color:#2a1808!important}
 body.th-w .ma.sel:not(.ok):not(.no) b{color:#6b3f00!important}
 </style>
+<style id="land-fill-fix">
+/* landscape only: use the empty bottom space, lift the ladder slightly */
+body.wd #mg #mmain{padding-bottom:12px!important}
+body.wd #mg:not(:has(#poll.on)) #mq{flex:1 1 0!important;max-height:none!important}
+body.wd #mg:not(:has(#poll.on)) #mans{flex-shrink:0;grid-auto-rows:minmax(68px,auto);gap:10px!important}
+body.wd #mg #lad{position:relative;top:-7px}
+</style>
 </body>
 </html>
