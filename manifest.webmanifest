@@ -1,5 +1,5 @@
 {
- "id":"./","name":"المسابقة الإنجيلية","short_name":"المسابقة","description":"مسابقة أسئلة من الكتاب المقدس",
+ "id":"./","name":"مسابقة إنجيلية","short_name":"مسابقة إنجيلية","description":"مسابقة أسئلة من الكتاب المقدس",
  "lang":"ar","dir":"rtl","start_url":"./","scope":"./","display":"standalone",
  "background_color":"#2a0a12","theme_color":"#2a0a12",
  "icons":[
