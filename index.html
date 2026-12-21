@@ -4717,5 +4717,26 @@ body.land #home .btn{
 }
 </style>
 
+<style id="land-poll-fix">
+/* landscape only */
+body.wd #mg #llife{margin:0 80px 6px 38px!important;gap:14px!important}
+body.land #mg #llife{margin:0 160px 6px 46px!important}
+body.wd #mg #llife .lf{font-size:15px!important;padding:8px 14px!important}
+body.wd #mg #llife .lf b{font-size:14px!important}
+@media (max-width:740px){body.wd #mg #llife{gap:6px!important}body.wd #mg #llife .lf{font-size:12.5px!important;padding:6px 8px!important}body.wd #mg #llife .lf b{font-size:12px!important}}
+/* when the poll is open: shrink so all four answers stay visible */
+body.wd #mg #mmain{min-height:0;overflow-y:auto}
+body.wd #mg:has(#poll.on) #mmain{gap:5px}
+body.wd #mg:has(#poll.on) #mq{flex:1 1 0!important;min-height:52px!important;max-height:none!important;margin:0!important;padding:6px 14px!important;font-size:19px!important}
+body.wd #mg:has(#poll.on) .ref-wrap{margin-top:2px;min-height:0}
+body.wd #mg #poll.on{height:82px;flex-shrink:0;padding:3px 10px}
+body.wd #mg #poll .pbar{zoom:.5;width:68px}
+body.wd #mg:has(#poll.on) #mans{margin:0!important;gap:5px!important;flex-shrink:0}
+body.wd #mg:has(#poll.on) .ma{min-height:40px;padding:3px 12px;font-size:17px;line-height:1.3}
+</style>
+<style id="white-sel-fix">
+body.th-w .ma.sel:not(.ok):not(.no){background:#f7df94!important;border-color:#c9992e!important;color:#2a1808!important}
+body.th-w .ma.sel:not(.ok):not(.no) b{color:#6b3f00!important}
+</style>
 </body>
 </html>
