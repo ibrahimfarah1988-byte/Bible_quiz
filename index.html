@@ -4144,7 +4144,7 @@ function useP(){
  v[cr]=c;ws.forEach((i,k)=>v[i]=rest*w[k]/sm);
  if(d>=4&&Math.random()<.15&&ws.length){const x=ws[0],t=v[cr];v[cr]=v[x];v[x]=t}
  const L=['أ','ب','ج','د'];let h='';
- for(let i=0;i<4;i++){const p=alive.includes(i)?Math.round(v[i]*100):0;h+=`<div class='pcol'><b>${p}%</b><div class='pbar' style='height:${Math.max(3,Math.round(p*.5))}px'></div><span>${L[i]}</span></div>`}
+ for(let i=0;i<4;i++){const p=alive.includes(i)?Math.round(v[i]*100):0;h+=`<div class='pcol'><b>${p}%</b><div class='pbar' style='height:${Math.max(3,Math.round(p*.34))}px'></div><span>${L[i]}</span></div>`}
  $('poll').innerHTML=h;$('poll').classList.add('on');updLife();
 }
 (function(){const w=win;win=function(){snd.win();w()}})();
@@ -4296,7 +4296,7 @@ function useP(){
  v[cr]=c;ws.forEach(function(i,k){v[i]=rest*w[k]/sm});
  if(d>=4&&Math.random()<.15&&ws.length){var x=ws[0],t=v[cr];v[cr]=v[x];v[x]=t}
  var L=['أ','ب','ج','د'],h='';
- for(var i=0;i<4;i++){var p=alive.indexOf(i)>=0?Math.round(v[i]*100):0;h+=`<div class='pcol'><b>${p}%</b><div class='pbar' data-h='${Math.max(3,Math.round(p*.5))}' style='height:3px'></div><span>${L[i]}</span></div>`}
+ for(var i=0;i<4;i++){var p=alive.indexOf(i)>=0?Math.round(v[i]*100):0;h+=`<div class='pcol'><b>${p}%</b><div class='pbar' data-h='${Math.max(3,Math.round(p*.34))}' style='height:3px'></div><span>${L[i]}</span></div>`}
  var pl=$('poll');pl.innerHTML=h;pl.classList.add('on');
  var bars=pl.querySelectorAll('.pbar'),k=0;
  for(var i2=0;i2<4;i2++){(function(i3){if(alive.indexOf(i3)<0)return;var kk=k++;T.push(setTimeout(function(){bars[i3].style.height=bars[i3].getAttribute('data-h')+'px';snd.tick(kk)},350+kk*220))})(i2)}
@@ -4422,9 +4422,9 @@ startQ=function(){
  var seen=[];try{seen=JSON.parse(localStorage.getItem('seen')||'[]')}catch(e){}
  var ss={};seen.forEach(function(s){ss[s]=1});N=Math.min(N,pool.length);
  var un=pool.filter(function(q){return !ss[q[3]]}),old=pool.filter(function(q){return ss[q[3]]}),used={},pk=[];
- for(var i=0;i<N;i++){var d=1+4*(N>1?i/(N-1):0),best=null,bs=99;
-  var sc=function(l,p){l.forEach(function(q){if(used[q[3]])return;var s=Math.abs(q[2]-d)+Math.random()*.9+p;if(s<bs){bs=s;best=q}})};
-  sc(un,0);sc(old,1.6);if(!best)break;used[best[3]]=1;pk.push(best)}
+ for(var i=0;i<N;i++){var d=Math.min(5,1+Math.floor(i*5/N)),best=null,bs=999;
+  var sc=function(l,p){l.forEach(function(q){if(used[q[3]])return;var s=Math.abs(q[2]-d)*10+Math.random()+p;if(s<bs){bs=s;best=q}})};
+  sc(un,0);sc(old,2);if(!best)break;used[best[3]]=1;pk.push(best)}
  pk=pk.map(function(q){return [q[2]+Math.random()*.01,q]}).sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[1]});
  G={N:pk.length,qs:pk,res:un.concat(old).filter(function(q){return !used[q[3]]}),seen:seen,i:0,life:{f:1,p:1,s:1},lock:false};
  show('mg');buildLad();showQ()};
@@ -4449,5 +4449,22 @@ updHW();layout();
 </script>
 
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
+
+<style>
+body.th-w{--bg1:#f8f0da;--bg2:#eadcb9;--cream:#2a1808;--gold:#7a4a00;--panel:#fff8e6;--card:#fff8e6;--cardtx:#2a1808;--a1:#fffaec;--a2:#f3e4bd;--atx:#2a1808;--lrt:#2a1808}
+html:has(body.th-w){background:#eadcb9}
+body.th-w .book,body.th-w .box,body.th-w .book *{color:#2a1808;text-shadow:none}
+body.th-w h1,body.th-w h2,body.th-w .sub,body.th-w .pl,body.th-w .pc,body.th-w #hw b,body.th-w #wcnt b{color:#6b3f00;text-shadow:none}
+body.wd #lad{width:90px;margin:46px 10px 4px 6px}
+body.wd #lad .lr{font:700 min(12px,calc((100vmin - 60px) / 34))/1 Roboto,'Segoe UI',Arial,sans-serif!important;font-variant-numeric:tabular-nums;margin:1px 0;border-width:0;border-radius:4px}
+</style>
+<style>
+#poll,body.wd #poll{height:90px;flex-shrink:0;padding:4px 10px}
+.pcol{line-height:1.1;font-size:14px}.pcol b,.pcol span{flex-shrink:0}
+</style>
+<script>
+snd.ok=function(){[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,i*.1,.5,'sine',.18)})};
+snd.bad=function(){[[659.25,0],[523.25,.32],[440,.64]].forEach(function(n){tone(n[0],n[1],1.1,'sine',.16)});pad(220,.64,1.8,.06);pad(261.63,.64,1.8,.05)};
+</script>
 </body>
 </html>
