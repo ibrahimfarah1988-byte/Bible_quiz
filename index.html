@@ -193,6 +193,40 @@ body.land #home .btn[data-t="k"]{padding:8px 20px !important;margin:4px 0 0 !imp
 body.land #catl .btn:last-child:nth-child(3n+1){grid-column:2 !important}
 </style>
 
+
+<style id="ui-polish-v3">
+.back{display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.bib-close{display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+/* Portrait quiz: neat ~18px gap below the top button row (avoid double 54+54 padding) */
+body.pt #mg #mmain{padding-top:12px!important}
+body.pt #lad{margin-top:12px!important}
+body.pt #llife{margin-right:0!important;margin-left:0!important;gap:6px;flex-wrap:wrap;justify-content:center}
+body.pt #llife .lf{font-size:12px;padding:4px 10px}
+/* Landscape quiz: compact top circular buttons (32x32) for clean breathing room */
+body.wd .x, body.wd .th, body.wd .bibbtn, body.wd .back, body.wd #sb, body.wd #rb{
+  width:32px!important;height:32px!important;font-size:14px!important
+}
+body.wd .bibbtn svg{width:17px!important;height:17px!important}
+body.wd .x{right:10px!important}
+body.wd .th{right:46px!important}
+body.wd #sb{right:82px!important}
+body.wd #rb{right:118px!important}
+body.wd .bibbtn{right:154px!important}
+body.wd .back{left:10px!important}
+/* Landscape lifelines: cleanly fit in center between left back button and 5 right buttons */
+body.wd #mg #mmain{padding-top:8px!important}
+body.wd #llife{margin-right:122px!important;margin-left:42px!important;gap:5px!important;justify-content:center;align-items:center;flex-wrap:nowrap!important}
+body.wd #llife .lf{font-size:11px!important;padding:3px 8px!important;border-width:1.5px!important;white-space:nowrap!important;gap:3px!important}
+body.wd #llife .lf b{font-size:10.5px!important}
+/* Landscape ladder: neat 6px gap below the 32px top-right buttons (10px + 32px = 42px) */
+body.wd #lad{margin-top:48px!important;width:64px!important}
+body.wd #lad .lr{font:700 min(11px,calc((100vmin - 62px) / 34))/1 Roboto,'Segoe UI',Arial,sans-serif!important;font-variant-numeric:tabular-nums;margin:1px 0;border-width:0;border-radius:4px}
+/* Extra comfort for narrow landscape phones */
+@media (max-width:740px){
+  body.wd #llife .lf{font-size:10px!important;padding:2px 6px!important}
+}
+</style>
+
 </head>
 <body>
 <div id="app">
@@ -201,8 +235,8 @@ body.land #catl .btn:last-child:nth-child(3n+1){grid-column:2 !important}
 <button class="bibbtn" onclick="openBib()" aria-label="الإنجيل المقدس" title="الإنجيل المقدس (فان دايك)"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="rgba(224,181,82,0.18)" stroke="currentColor" stroke-width="1.8"/><line x1="7.5" y1="3" x2="7.5" y2="21" stroke="currentColor" stroke-width="1.2" opacity=".75"/><rect x="12.5" y="6.8" width="2" height="9.2" rx=".7" fill="currentColor"/><rect x="10.1" y="9.3" width="6.8" height="2" rx=".7" fill="currentColor"/></svg></button>
 <div id="bib" role="dialog" aria-label="الإنجيل المقدس">
   <div class="bib-hdr">
-    <div class="bib-title">الإنجيل المقدس<small>(بحسب ترجمة فان دايك — العهد القديم والجديد)</small></div>
-    <button class="bib-close bib-rot" onclick="flip()" aria-label="قلب الشاشة" title="قلب الشاشة (طولي / عرضي)">⟳</button><button class="bib-close" onclick="closeBib()" aria-label="إغلاق">✕</button>
+    <div class="bib-title">الإنجيل المقدس<small>(بحسب ترجمة فان دايك)</small></div>
+    <button class="bib-close bib-rot" onclick="flip()" aria-label="قلب الشاشة" title="قلب الشاشة (طولي / عرضي)">⟳</button><button class="bib-close" onclick="closeBib()" aria-label="رجوع" title="رجوع للتطبيق"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;pointer-events:none"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
   </div>
   <div class="bib-tools">
     <div class="bib-search-row">
@@ -237,16 +271,16 @@ body.land #catl .btn:last-child:nth-child(3n+1){grid-column:2 !important}
 </div>
 </div>
 
-<div class="scr" id="cats"><button class="back" onclick="show('home')">›</button><h2>اختر نوع الأسئلة</h2><div id="catl"></div></div>
+<div class="scr" id="cats"><button class="back" onclick="show('home')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;pointer-events:none"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>اختر نوع الأسئلة</h2><div id="catl"></div></div>
 
-<div class="scr" id="lvls"><button class="back" onclick="show('cats')">›</button><h2>اختر المستوى</h2>
+<div class="scr" id="lvls"><button class="back" onclick="show('cats')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;pointer-events:none"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>اختر المستوى</h2>
 <button class="btn" onclick="pickL(1)">مبتدئ · 10 أسئلة</button>
 <button class="btn" onclick="pickL(2)">المستوى الأول · 20 سؤالاً</button>
 <button class="btn" onclick="pickL(3)">المستوى الثاني · 25 سؤالاً</button>
 <button class="btn" onclick="pickL(4)">المستوى الثالث · 30 سؤالاً</button>
 <button class="btn" onclick="pickL(5)">المستوى الرابع · 40 سؤالاً</button></div>
 
-<div class="scr" id="mode"><button class="back" onclick="show('lvls')">›</button><h2>اختر طريقة اللعب</h2>
+<div class="scr" id="mode"><button class="back" onclick="show('lvls')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;pointer-events:none"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>اختر طريقة اللعب</h2>
 <button class="btn" onclick="start(true)">لاعب ضد الكمبيوتر</button>
 <button class="btn" onclick="start(false)">لاعبان على نفس الجوال</button></div>
 
@@ -261,7 +295,7 @@ body.land #catl .btn:last-child:nth-child(3n+1){grid-column:2 !important}
 <button class="btn" onclick="start(S.vs)">إعادة اللعب</button>
 <button class="btn" onclick="home()">القائمة الرئيسية</button></div>
 
-<div class='scr' id='mg'><div id='lad'></div><div id='mmain'><div id='llife'><button class='lf' id='lff' onclick='useF()'><b>50:50</b>حذف إجابتين</button><button class='lf' id='lfp' onclick='useP()'><b>👥</b>رأي الإخوة</button><button class='lf' id='lfs' onclick='useS()'><b>🔄</b>تبديل السؤال</button></div><div id='mq'></div><div id='poll'></div><div id='mans'></div></div></div>
+<div class='scr' id='mg'><button class="back" onclick="clr();show('cats')" aria-label="رجوع" title="رجوع للأقسام"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;pointer-events:none"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div id='lad'></div><div id='mmain'><div id='llife'><button class='lf' id='lff' onclick='useF()'><b>50:50</b>حذف إجابتين</button><button class='lf' id='lfp' onclick='useP()'><b>👥</b>رأي الإخوة</button><button class='lf' id='lfs' onclick='useS()'><b>🔄</b>تبديل السؤال</button></div><div id='mq'></div><div id='poll'></div><div id='mans'></div></div></div>
 <div class='scr' id='lose'><h1>للأسف، أخطأت</h1><h2 id='lq'></h2><div class='sub' id='la' style='font-size:20px'></div><div class='row'><button class='btn' onclick='startQ()'>حاول من جديد</button><button class='btn' onclick='home()'>القائمة الرئيسية</button></div></div>
 <div class='scr' id='win'><h1>مبروك! Congratulations</h1><div class='wrow'><div class='bw'><div class='bk' id='bk'><div class='pg2'></div><div class='pg'></div><div class='cv'><svg viewBox='0 0 60 90' width='44'><g fill='#e0b552'><rect x='25' y='4' width='10' height='82' rx='3'/><rect x='8' y='24' width='44' height='9' rx='3'/></g></svg></div></div></div><div id='wv'></div></div><div class='row'><button class='btn' onclick='startQ()'>العب مرة أخرى</button><button class='btn' onclick='home()'>القائمة الرئيسية</button></div></div>
 <div id="modal"><div class="box"><div>هل تريد الخروج؟<br><small>Do you want to exit?</small></div>
@@ -4442,9 +4476,9 @@ snd.bad=function(){[[659.25,0],[523.25,.32],[440,.64]].forEach(function(n){tone(
 
     var pagerHtml = totalPages > 1 ? (
       '<div class="bib-pager">' +
-      '<button onclick="bibSearchPage(' + (lastPage - 1) + ')"' + (lastPage === 0 ? ' disabled' : '') + '>« السابق</button>' +
+      '<button onclick="bibSearchPage(' + (lastPage - 1) + ')"' + (lastPage === 0 ? ' disabled' : '') + '>» السابق</button>' +
       '<span>صفحة ' + (lastPage + 1) + ' من ' + totalPages + '</span>' +
-      '<button onclick="bibSearchPage(' + (lastPage + 1) + ')"' + (lastPage >= totalPages - 1 ? ' disabled' : '') + '>التالي »</button>' +
+      '<button onclick="bibSearchPage(' + (lastPage + 1) + ')"' + (lastPage >= totalPages - 1 ? ' disabled' : '') + '>التالي «</button>' +
       '</div>'
     ) : '';
 
@@ -4556,6 +4590,132 @@ snd.bad=function(){[[659.25,0],[523.25,.32],[440,.64]].forEach(function(n){tone(
   };
 })();
 </script>
+
+
+<style id="land-polish">
+/* Bigger, comfortable touch-target top buttons in landscape (uniform 10px gap) */
+body.land .x,
+body.land .th,
+body.land .back,
+body.land .rot,
+body.land #sb,
+body.land #rb,
+body.land .bibbtn{
+  width:44px!important;
+  height:44px!important;
+  font-size:20px!important;
+  top:calc(8px + env(safe-area-inset-top,0))!important;
+}
+body.land .bibbtn svg{width:24px!important;height:24px!important}
+body.land .x{right:12px!important}
+body.land .th{right:66px!important}
+body.land #sb{right:120px!important}
+body.land #rb{right:174px!important}
+body.land .bibbtn{right:228px!important}
+body.land .back{left:12px!important}
+body.land .bib-close{width:42px!important;height:42px!important;font-size:19px!important}
+
+/* Give the question box (#mq) clean breathing room below the top bar & lifelines in landscape ONLY */
+body.land #mg{padding-top:10px!important}
+body.land #llife{margin-top:4px!important;margin-bottom:10px!important;margin-right:286px!important;gap:6px!important;align-items:center!important}
+body.land .lf{padding:5px 10px!important;font-size:13px!important}
+body.land #mq{
+  flex:0 1 auto!important;
+  min-height:108px!important;
+  max-height:38%!important;
+  margin-top:10px!important;
+  margin-bottom:10px!important;
+  padding:14px 18px!important;
+  font-size:22px!important;
+  line-height:1.45!important;
+}
+body.land #mans{margin-top:4px!important;gap:8px!important}
+body.land #lad{margin-top:58px!important}
+</style>
+
+<style id="land-polish-v4">
+/* === Strictly LANDSCAPE-ONLY polish (portrait completely untouched) === */
+
+/* 1. Quiz lifelines: larger, clearer, with generous spacing away from corner buttons */
+body.land #llife,
+body.land.wd #llife{
+  margin-right:266px!important;
+  margin-left:78px!important;
+  margin-top:6px!important;
+  margin-bottom:10px!important;
+  gap:12px!important;
+  justify-content:center!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+}
+body.land #llife .lf,
+body.land.wd #llife .lf{
+  font-size:12.5px!important;
+  padding:5px 11px!important;
+  border-width:1.8px!important;
+  gap:4px!important;
+  white-space:nowrap!important;
+  flex-shrink:0!important;
+}
+body.land #llife .lf b,
+body.land.wd #llife .lf b{
+  font-size:12px!important;
+}
+
+/* 2. Home screen in landscape: smaller & higher win badge, bigger title, slightly larger book cards */
+body.land #home{
+  padding:22px 24px 16px!important;
+  gap:6px!important;
+  justify-content:center!important;
+  align-items:center!important;
+}
+body.land #hw{
+  position:absolute!important;
+  top:28px!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  font-size:13px!important;
+  padding:3px 13px!important;
+  border-radius:16px!important;
+  margin:0!important;
+  white-space:nowrap!important;
+}
+body.land #hw b{
+  font-size:16px!important;
+  margin:0 4px!important;
+}
+body.land #home h1{
+  font-size:38px!important;
+  margin:40px 0 2px!important;
+  line-height:1.18!important;
+}
+body.land #home .sub{
+  font-size:14px!important;
+  margin:0 0 6px!important;
+}
+body.land #home .books{
+  max-width:740px!important;
+  gap:22px!important;
+  margin:6px 0 8px!important;
+}
+body.land #home .book{
+  max-width:260px!important;
+  min-width:170px!important;
+  padding:20px 22px!important;
+  font-size:19px!important;
+}
+body.land #home .book svg{
+  width:36px!important;
+  height:50px!important;
+  margin:0 auto 6px!important;
+}
+body.land #home .btn{
+  width:min(542px,82%)!important;
+  padding:12px 24px!important;
+  font-size:17px!important;
+  margin-top:4px!important;
+}
+</style>
 
 </body>
 </html>
