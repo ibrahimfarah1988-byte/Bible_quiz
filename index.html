@@ -1254,6 +1254,18 @@ body.wd #testaments .books{margin:0!important}
 body.wd #testaments .book{height:min(170px,calc(100vmin - 190px))!important;min-height:100px}
 body.wd #testaments .btn{padding:7px 18px;margin:0}
 </style>
+<style id="face2pbig">
+/* لاعبان متقابلان بالوضع الطولي: استغلال كامل المساحة */
+body.pt #game.face2p .arena{gap:4px}
+body.pt #game.face2p .half-wrap{--k:1;justify-content:flex-start!important;gap:calc(8px*var(--k))!important;padding:6px 2px!important;overflow:hidden}
+body.pt #game.face2p .fhdr{flex-direction:row!important;justify-content:center!important;align-items:center!important;flex-wrap:wrap;gap:4px 10px!important;flex-shrink:0}
+body.pt #game.face2p .fp-name{font-size:calc(21px*var(--k))!important;line-height:1.2!important}
+body.pt #game.face2p .fp-ok,body.pt #game.face2p .fqn{font-size:calc(14px*var(--k))!important;padding:2px 9px!important}
+body.pt #game.face2p .fp-ok b,body.pt #game.face2p .fqn b{font-size:calc(16px*var(--k))!important}
+body.pt #game.face2p .fq{flex:1 0 auto!important;font-size:calc(24px*var(--k))!important;line-height:1.4!important;padding:6px 10px!important}
+body.pt #game.face2p .half{flex:1.4 0 auto!important;grid-auto-rows:1fr;gap:calc(8px*var(--k)) 8px!important}
+body.pt #game.face2p .o{min-height:calc(68px*var(--k))!important;font-size:calc(26px*var(--k))!important;font-weight:700;line-height:1.25!important;padding:4px 6px!important}
+</style>
 </head>
 <body>
 <div id="app">
@@ -6344,6 +6356,16 @@ function layout() {
   c.toggle('pt', !wd);
   fitLad();
   fitScr();
+  fitFace();
+}
+
+// وضع اللاعبَين: أكبر خط بيساع بنص الشاشة بدون قص
+function fitFace() {
+  document.querySelectorAll('#game.face2p.on .half-wrap').forEach(function (h) {
+    var k = 1.15;
+    h.style.setProperty('--k', k);
+    while (h.scrollHeight > h.clientHeight + 1 && k > 0.55) h.style.setProperty('--k', (k -= 0.05));
+  });
 }
 
 // القوائم اللي بتساع بالشاشة ما بتحتاج طبقة تمرير (هي اللي كانت تنقص وقت التدوير)
@@ -6366,6 +6388,13 @@ function repaint() {
   layout();
 }
 window.layout = layout;
+(function () {
+  var g = $('game');
+  if (!g) return;
+  var t, mo = new MutationObserver(function () { cancelAnimationFrame(t); t = requestAnimationFrame(fitFace); });
+  mo.observe(g, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+  if (document.fonts) document.fonts.ready.then(fitFace);
+})();
 
 function fitLad() {
   var l = $('lad');
