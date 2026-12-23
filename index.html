@@ -6359,10 +6359,29 @@ function home() {
 }
 
 function ask() { $('modal').classList.add('on'); }
+var _exiting = false;
 function quit() {
+  _exiting = true;
   $('modal').classList.remove('on');
-  home();
+  try { clr(); } catch (e) {}
+  try { if (typeof stopM === 'function') stopM(); else if (typeof MU !== 'undefined' && MU && MU.pause) MU.pause(); } catch (e) {}
+  // 1) تطبيق PWA / نافذة مستقلة / أغلفة WebView
+  try { if (navigator.app && typeof navigator.app.exitApp === 'function') { navigator.app.exitApp(); return; } } catch (e) {}
+  try { window.open('', '_self'); } catch (e) {}
   try { window.close(); } catch (e) {}
+  // 2) إذا منع المتصفح window.close()، اخرج للخلف خارج سجل اللعبة
+  setTimeout(function () {
+    try {
+      if (window.history && window.history.length > 1) {
+        window.history.go(-window.history.length);
+      }
+    } catch (e) {}
+    // 3) كحل احتياطي أخير (مثل تبويب مفتوح وحده بدون سجل سابق): عد لشاشة البداية وأوقف الصوت
+    setTimeout(function () {
+      _exiting = false;
+      try { show('intro'); } catch (e) {}
+    }, 300);
+  }, 150);
 }
 
 function flip() {
@@ -7189,6 +7208,7 @@ try {
   history.replaceState({ app: 1, root: 1 }, '');
   history.pushState({ app: 1 }, '');
   window.addEventListener('popstate', function () {
+    if (_exiting) return;
     if (_handleAppBack()) {
       try { history.pushState({ app: 1 }, ''); } catch (e) {}
     }
