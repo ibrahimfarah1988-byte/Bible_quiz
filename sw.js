@@ -1,5 +1,5 @@
 // مع كل تحديث: زيد رقم النسخة (v2 ثم v3 ...) وعدّل الحجم إذا تغيّر كتير
-var VERSION = 'v1';
+var VERSION = 'v2';
 var SIZE = '2 ميجا';
 
 var CACHE = 'bq-' + VERSION;
