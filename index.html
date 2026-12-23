@@ -6361,28 +6361,8 @@ function home() {
 function ask() { $('modal').classList.add('on'); }
 function quit() {
   $('modal').classList.remove('on');
-  clr();
-  stopM();
-  if (A && A.suspend) A.suspend();
-  setTimeout(function () {
-    try { window.close(); } catch (e) {}
-    // إذا الهاتف رفض الإغلاق: شاشة وداع بدل ما يبقى المستخدم داخل اللعبة
-    setTimeout(showBye, 400);
-  }, 150);
-}
-
-function showBye() {
-  if ($('bye')) return;
-  var d = document.createElement('div');
-  d.id = 'bye';
-  d.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#12060a;color:#f6ecd2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;font-size:22px';
-  d.innerHTML = '<div style="color:#e0b552;font-size:30px">مع السلامة 👋</div><div>اسحب من أسفل الشاشة أو اضغط زر الهاتف الرئيسي للخروج</div><button class="btn">رجوع للعبة</button>';
-  d.querySelector('button').onclick = function () {
-    d.remove();
-    if (A && A.resume) A.resume();
-    home();
-  };
-  document.body.appendChild(d);
+  home();
+  try { window.close(); } catch (e) {}
 }
 
 function flip() {
