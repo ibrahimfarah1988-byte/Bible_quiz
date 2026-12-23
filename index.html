@@ -7134,7 +7134,10 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
     var timer = setInterval(function () {
       box.style.display = (S.cur === 'intro' || S.cur === 'home') ? 'block' : 'none';
     }, 500);
-    document.getElementById('upd-yes').onclick = function () { worker.postMessage('update'); };
+    document.getElementById('upd-yes').onclick = function () {
+      // ناخد أحدث نسخة منتظرة (ممكن يكون نزل تحديث أحدث والرسالة لسا ظاهرة)
+      navigator.serviceWorker.getRegistration().then(function (r) { ((r && r.waiting) || worker).postMessage('update'); });
+    };
     document.getElementById('upd-no').onclick = function () { clearInterval(timer); box.remove(); };
   }
 
