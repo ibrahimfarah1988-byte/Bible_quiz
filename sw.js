@@ -1,6 +1,6 @@
 // مهم: غيّر رقم النسخة (v2 ← v3 ...) كل مرة تعدّل فيها index.html أو أي ملف تاني
 const CACHE_PREFIX = "quiz-game-";
-const CACHE_NAME = CACHE_PREFIX + "v6";
+const CACHE_NAME = CACHE_PREFIX + "v7";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
