@@ -167,14 +167,16 @@ body.land .bib-ftr{padding:4px 12px}
 /* Built-in full Arabic keyboard inside Bible reader (theme-aware) */
 #bibKb{display:none;flex-direction:column;gap:5px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0));background:linear-gradient(180deg,var(--bg1,#3a0d14),var(--bg2,#12060a));border-top:2px solid var(--gold,#e0b552);box-shadow:0 -6px 18px rgba(0,0,0,.35);flex-shrink:0;direction:rtl;user-select:none;-webkit-user-select:none;touch-action:manipulation;z-index:60}
 #bibKb.on{display:flex}
-.bibkb-row{display:flex;gap:4px;justify-content:center;align-items:stretch;width:100%}
+.bibkb-row{display:flex;direction:ltr;gap:4px;justify-content:center;align-items:stretch;width:100%}
 .bibkb-k{flex:1 1 0;min-width:0;height:40px;padding:0 2px;border-radius:8px;border:1px solid rgba(224,181,82,.45);background:linear-gradient(180deg,var(--a1,#7a2433),var(--a2,#3a0d14));color:var(--atx,#f6ecd2);font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .06s,filter .08s}
+@media (orientation:landscape){.bibkb-row.nums{display:none}}
+body.land .bibkb-row.nums{display:none}
 .bibkb-k:active,.bibkb-k.pr{transform:translateY(1px) scale(.96);filter:brightness(1.2)}
 .bibkb-k.fn{flex:1.35 1 0;font-size:13px;font-weight:800;border-color:var(--gold,#e0b552);color:var(--gold,#e0b552);background:var(--panel,rgba(0,0,0,.45))}
 .bibkb-k.del{flex:1.45 1 0;font-size:17px}
-.bibkb-k.sp{flex:3.8 1 0;font-size:14px;font-weight:700}
+.bibkb-k.kb-sp{flex:3.8 1 0;font-size:14px;font-weight:700}
 .bibkb-k.go{flex:1.75 1 0;font-size:14px;font-weight:800;background:linear-gradient(180deg,var(--gold,#e0b552),#b88922);color:#261206;border-color:var(--gold,#e0b552);text-shadow:none}
-.bibkb-k.x{flex:0.95 1 0;font-size:15px}
+.bibkb-k.kb-x{flex:0.95 1 0;font-size:15px}
 .bibkb-k.act{background:var(--gold,#e0b552);color:#261206;border-color:var(--gold,#e0b552)}
 body.th-w #bibKb{background:linear-gradient(180deg,#f5ebd2,#e6d4ad);box-shadow:0 -4px 14px rgba(80,50,10,.18)}
 body.th-w .bibkb-k{border-color:rgba(122,74,0,.35);box-shadow:0 2px 0 rgba(122,74,0,.2);background:linear-gradient(180deg,#fffaf0,#f1e2bf);color:#2a1808}
@@ -189,12 +191,12 @@ body.th-b .bibkb-k.act{background:#e0b552;color:#111}
 body.land #bibKb,.bibkb-land{gap:4px;padding:4px 8px 5px}
 body.land .bibkb-row{gap:4px}
 body.land .bibkb-k{height:33px;font-size:16px;border-radius:7px}
-body.land .bibkb-k.fn,body.land .bibkb-k.sp,body.land .bibkb-k.go{font-size:12.5px}
+body.land .bibkb-k.fn,body.land .bibkb-k.kb-sp,body.land .bibkb-k.go{font-size:12.5px}
 body.land #bib:has(#bibKb.on) .bib-ftr{display:none}
 @media (orientation:landscape){
   #bibKb{gap:4px;padding:4px 8px calc(4px + env(safe-area-inset-bottom,0))}
   .bibkb-k{height:33px;font-size:16px;border-radius:7px}
-  .bibkb-k.fn,.bibkb-k.sp,.bibkb-k.go{font-size:12.5px}
+  .bibkb-k.fn,.bibkb-k.kb-sp,.bibkb-k.go{font-size:12.5px}
   #bib:has(#bibKb.on) .bib-ftr{display:none}
 }
 /* Portrait default for category list */
@@ -7188,6 +7190,13 @@ window.addEventListener('orientationchange', function () { setTimeout(repaint, 2
 updHW();
 show('intro');
 
+/* ===== وصف التحديث: عدّل هالأسطر مع كل تحديث، وغيّر رقم النسخة بملف sw.js =====
+   كل سطر بين علامتي " " وبعده فاصلة، وبدون علامة " جوّا النص */
+var UPDATE_NOTES = [
+  "تم تحديث لوحة مفاتيح البحث في الإنجيل المقدس",
+  "تم تطوير طريقة البحث عن الكلمات والعبارات وعرض نتائجها",
+];
+
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
   var hadSW = !!navigator.serviceWorker.controller, reloading = false;
 
@@ -7204,15 +7213,17 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
     box.dir = 'rtl';
     box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#fff;color:#222;border:2px solid #c9a227;border-radius:14px;padding:12px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.35);display:none';
     box.innerHTML = '<div style="margin-bottom:8px">🎉 في تحديث جديد للعبة<span id="upd-size"></span></div>' +
+      '<div id="upd-notes" style="margin-bottom:10px;font-size:14px;white-space:pre-line;max-height:30vh;overflow:auto"></div>' +
       '<button id="upd-yes" style="padding:8px 22px;margin:0 6px;border:0;border-radius:10px;background:#c9a227;color:#fff;font:inherit">تحديث</button>' +
       '<button id="upd-no" style="padding:8px 22px;margin:0 6px;border:1px solid #999;border-radius:10px;background:none;color:#222;font:inherit">لاحقاً</button>';
     document.body.appendChild(box);
 
     var ch = new MessageChannel();
     ch.port1.onmessage = function (e) {
-      document.getElementById('upd-size').textContent = ' (حجمه حوالي ' + e.data + ')';
+      document.getElementById('upd-size').textContent = ' (حجمه حوالي ' + e.data.size + ')';
+      document.getElementById('upd-notes').textContent = e.data.notes.map(function (n) { return '• ' + n; }).join('\n');
     };
-    worker.postMessage('size', [ch.port2]);
+    worker.postMessage('info', [ch.port2]);
 
     // تظهر الرسالة بالشاشة الأولى أو الرئيسية فقط، حتى ما تقطع اللعب
     var timer = setInterval(function () {
@@ -7270,25 +7281,32 @@ H4sIAAEGKWsC/7y9a3IbSZI1upWs/j3GBWgrY99iQDwF0x7KSmgJYIogCIEiC+p/vQrWbm6Gn+OvyABI
       .toLowerCase().trim();
   }
 
+  var AR_MARKS = '\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640\\u200C-\\u200F';
+  var AR_LETTERS = '0-9A-Za-z\\u0621-\\u063F\\u0641-\\u064A\\u0660-\\u0669\\u0671';
+
+  /* كلمات البحث بدون تشكيل أو فواصل أو علامات ترقيم */
+  function searchWords(qRaw){
+    return normAr(qRaw).split(new RegExp('[^' + AR_LETTERS + ']+')).filter(Boolean);
+  }
+
+  function wordPattern(w){
+    var map = { 'ا': '[اأإآٱ]', 'ي': '[يىئ]', 'ه': '[هة]', 'و': '[وؤ]' };
+    var out = '';
+    for (var i = 0; i < w.length; i++) out += (map[w[i]] || w[i]) + '[' + AR_MARKS + ']*';
+    return out;
+  }
+
+  /* يطابق كلمات كاملة فقط */
+  function wordsRegex(body){
+    return new RegExp('(^|[^' + AR_LETTERS + AR_MARKS + '])(' + body + ')(?![' + AR_MARKS + ']*[' + AR_LETTERS + '])', 'gi');
+  }
+
+  /* العبارة بالترتيب: يُتجاهل أي فاصل أو تشكيل بين الكلمات */
   function buildArRegex(qRaw){
-    var t = normAr(qRaw);
-    if (!t) return null;
-    var diac = '[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]*';
-    var map = {
-      'ا': '[اأإآٱ]',
-      'ي': '[يىئ]',
-      'ه': '[هة]',
-      'و': '[وؤ]'
-    };
-    var parts = [];
-    for (var i = 0; i < t.length; i++) {
-      var ch = t[i];
-      if (ch === ' ') { parts.push('\\s+'); continue; }
-      var esc = map[ch] || ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      parts.push(esc + diac);
-    }
-    var arBound = '\\u0621-\\u064A\\u0671';
-    try { return new RegExp('(^|[^' + arBound + '])(' + parts.join('') + ')(?=$|[^' + arBound + '])', 'gi'); } catch(e) { return null; }
+    var words = searchWords(qRaw);
+    if (!words.length) return null;
+    var pre = words.length > 1 ? '(?:[وف][' + AR_MARKS + ']*)?' : '';
+    return wordsRegex(words.map(function(w){ return pre + wordPattern(w); }).join('[^' + AR_LETTERS + ']+'));
   }
 
   function escHtml(t){
@@ -7488,6 +7506,9 @@ H4sIAAEGKWsC/7y9a3IbSZI1upWs/j3GBWgrY99iQDwF0x7KSmgJYIogCIEiC+p/vQrWbm6Gn+OvyABI
   };
 
   window.closeBib = function(){
+    /* أول ضغطة رجوع تخفي الكيبورد فقط */
+    var kb = document.getElementById('bibKb');
+    if (kb && kb.classList.contains('on')) { hideBibKb(); return; }
     hideBibKb();
     document.getElementById('bib').classList.remove('on');
   };
@@ -7526,7 +7547,7 @@ H4sIAAEGKWsC/7y9a3IbSZI1upWs/j3GBWgrY99iQDwF0x7KSmgJYIogCIEiC+p/vQrWbm6Gn+OvyABI
     var data = await loadBib();
     if (!data) return;
     var qN = normAr(qRaw);
-    if (!qN) return;
+    if (!qN || !searchWords(qRaw).length) return;
 
     searchMode = true;
     lastQueryRaw = qRaw;
@@ -7662,22 +7683,23 @@ H4sIAAEGKWsC/7y9a3IbSZI1upWs/j3GBWgrY99iQDwF0x7KSmgJYIogCIEiC+p/vQrWbm6Gn+OvyABI
   var _kbDelT = null, _kbDelI = null;
   var _KB_LAYOUTS = {
     ar: [
-      ['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج','د'],
+      ['١','٢','٣','٤','٥','٦','٧','٨','٩','٠'],
+      ['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج'],
       ['ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط'],
-      ['ذ','ء','ؤ','ر','لا','ى','ة','و','ز','ظ',{k:'del',t:'⌫'}],
-      [{k:'mode',m:'num',t:'١٢٣'},{k:'mode',m:'hk',t:'أَ'},'،',{k:'sp',t:'مسافة'},'.',{k:'go',t:'بحث'},{k:'hide',t:'✕'}]
+      ['ذ','ء','ؤ','ر','ى','ة','و','ز','ظ','د',{k:'del',t:'⌫'}],
+      [{k:'mode',m:'num',t:'١٢٣'},'،',{k:'mode',m:'hk',t:'أَ'},{k:'sp',t:'مسافة'},'.',{k:'go',t:'بحث'}]
     ],
     num: [
       ['1','2','3','4','5','6','7','8','9','0'],
       ['١','٢','٣','٤','٥','٦','٧','٨','٩','٠'],
       ['؟','!',':','؛','"',"'",'(',')','-','+','/',{k:'del',t:'⌫'}],
-      [{k:'mode',m:'ar',t:'أبج'},{k:'mode',m:'hk',t:'أَ'},'،',{k:'sp',t:'مسافة'},'.',{k:'go',t:'بحث'},{k:'hide',t:'✕'}]
+      [{k:'mode',m:'ar',t:'أبج'},'،',{k:'mode',m:'hk',t:'أَ'},{k:'sp',t:'مسافة'},'.',{k:'go',t:'بحث'}]
     ],
     hk: [
       ['أ','إ','آ','ؤ','ئ','ء','ٱ','ى','ـ','لا','لأ','لإ','لآ'],
       ['َ','ُ','ِ','ّ','ْ','ً','ٌ','ٍ','ٰ','«','»','…'],
       ['@','#','%','&','*','=','_','[',']','\\','|',{k:'del',t:'⌫'}],
-      [{k:'mode',m:'ar',t:'أبج'},{k:'mode',m:'num',t:'١٢٣'},'،',{k:'sp',t:'مسافة'},'.',{k:'go',t:'بحث'},{k:'hide',t:'✕'}]
+      [{k:'mode',m:'ar',t:'أبج'},{k:'mode',m:'num',t:'١٢٣'},'،',{k:'sp',t:'مسافة'},'.',{k:'go',t:'بحث'}]
     ]
   };
 
@@ -7714,7 +7736,7 @@ H4sIAAEGKWsC/7y9a3IbSZI1upWs/j3GBWgrY99iQDwF0x7KSmgJYIogCIEiC+p/vQrWbm6Gn+OvyABI
     _kbEl.innerHTML = '';
     rows.forEach(function(row){
       var rd = document.createElement('div');
-      rd.className = 'bibkb-row';
+      rd.className = 'bibkb-row' + (_kbMode === 'ar' && row[0] === '١' ? ' nums' : '');
       row.forEach(function(item){
         var b = document.createElement('button');
         b.type = 'button';
@@ -7747,7 +7769,7 @@ H4sIAAEGKWsC/7y9a3IbSZI1upWs/j3GBWgrY99iQDwF0x7KSmgJYIogCIEiC+p/vQrWbm6Gn+OvyABI
             b.addEventListener(en, function(){ b.classList.remove('pr'); _kbStopDel(); });
           });
         } else if (item.k === 'sp') {
-          b.className = 'bibkb-k sp';
+          b.className = 'bibkb-k kb-sp';
           b.textContent = item.t;
           b.addEventListener('pointerdown', function(ev){
             ev.preventDefault();
@@ -7770,11 +7792,13 @@ H4sIAAEGKWsC/7y9a3IbSZI1upWs/j3GBWgrY99iQDwF0x7KSmgJYIogCIEiC+p/vQrWbm6Gn+OvyABI
           b.textContent = item.t;
           b.addEventListener('pointerdown', function(ev){
             ev.preventDefault();
+          });
+          b.addEventListener('click', function(){
             hideBibKb();
             if (window.searchBib) window.searchBib();
           });
         } else if (item.k === 'hide') {
-          b.className = 'bibkb-k fn x';
+          b.className = 'bibkb-k fn kb-x';
           b.textContent = item.t;
           b.setAttribute('aria-label', 'إخفاء لوحة المفاتيح');
           b.addEventListener('pointerdown', function(ev){

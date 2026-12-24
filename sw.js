@@ -1,6 +1,6 @@
 // مهم: غيّر رقم النسخة (v2 ← v3 ...) كل مرة تعدّل فيها index.html أو أي ملف تاني
 const CACHE_PREFIX = "quiz-game-";
-const CACHE_NAME = CACHE_PREFIX + "v7";
+const CACHE_NAME = CACHE_PREFIX + "v8";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -23,14 +23,23 @@ self.addEventListener("install", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data === "update") {
     self.skipWaiting();
-  } else if (event.data === "size" && event.ports[0]) {
+  } else if ((event.data === "size" || event.data === "info") && event.ports[0]) {
     event.waitUntil(
       caches.open(CACHE_NAME)
         .then((cache) => cache.match("./index.html"))
         .then((res) => res.blob())
-        .then((blob) => {
-          event.ports[0].postMessage((blob.size / 1048576).toFixed(1) + " ميغابايت");
-        })
+        .then((blob) => blob.text().then((html) => {
+          const size = (blob.size / 1048576).toFixed(1) + " ميغابايت";
+          // وصف التحديث بينقرأ من UPDATE_NOTES الموجودة في index.html الجديد
+          const block = html.match(/var UPDATE_NOTES = \[([\s\S]*?)\];/);
+          const notes = block ? (block[1].match(/"[^"\n]*"/g) || []).map((t) => t.slice(1, -1)) : [];
+          if (event.data === "info") {
+            event.ports[0].postMessage({ size, notes });
+          } else {
+            // للنسخ القديمة اللي بتعرض سطر واحد
+            event.ports[0].postMessage(size + (notes.length ? "، الجديد: " + notes.join("، و") : ""));
+          }
+        }))
     );
   }
 });
