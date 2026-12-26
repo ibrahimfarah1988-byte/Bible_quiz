@@ -1284,7 +1284,7 @@ body.wd #game.face2p .o{min-height:calc(42px*var(--k))!important;font-size:calc(
 <style id="rbfix">body.land:has(#game.face2p.on) #app #rb{font-size:0!important}
 body.land:has(#game.face2p.on) #app #rb::before{width:18px;height:18px}</style>
 <style>
-.pname{width:min(320px,86%);padding:12px 14px;border-radius:14px;border:2px solid #c9a227;background:#fff;color:#222;font:inherit;text-align:center;direction:rtl;user-select:text;-webkit-user-select:text}
+.pname{font-family:'Noto Naskh Arabic','Geeza Pro',serif!important;font-size:22px!important;font-weight:700;width:min(320px,86%);padding:12px 14px;border-radius:14px;border:2px solid #c9a227;background:#fff;color:#222;font:inherit;text-align:center;direction:rtl;user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
@@ -6367,6 +6367,7 @@ function layout() {
   fitLad();
   fitScr();
   fitFace();
+  fitAns();
 }
 
 // وضع اللاعبَين: أكبر خط بيساع بنص الشاشة بدون قص
@@ -6375,6 +6376,31 @@ function fitFace() {
     var k = 1;
     h.style.setProperty('--k', k);
     while (h.scrollHeight > h.clientHeight + 1 && k > 0.55) h.style.setProperty('--k', (k -= 0.05));
+  });
+}
+
+// التحدي: كل جواب لازم يبين كامل جوّا إطاره، والطويل منه بيصغر خطه لحاله
+function fitAns() {
+  document.querySelectorAll('#game .half').forEach(function (h) {
+    var list = Array.prototype.slice.call(h.querySelectorAll('.o'));
+    if (!list.length || !h.clientHeight) return;
+    list.forEach(function (b) { b.style.removeProperty('font-size'); b.style.removeProperty('line-height'); b.style.overflowWrap = 'anywhere'; });
+    function shrink(b) {
+      var s = parseFloat(getComputedStyle(b).fontSize);
+      if (s <= 9) return false;
+      b.style.setProperty('font-size', (s - 0.5) + 'px', 'important');
+      b.style.setProperty('line-height', '1.3', 'important');
+      return true;
+    }
+    list.forEach(function (b) {
+      while ((b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) && shrink(b));
+    });
+    function out() {
+      var first = list[0], last = list[list.length - 1];
+      return last.offsetTop + last.offsetHeight - first.offsetTop > h.clientHeight + 1;
+    }
+    var go = true;
+    while (go && out()) go = list.map(shrink).some(Boolean);
   });
 }
 
@@ -6587,6 +6613,7 @@ function next() {
       .map((o, i) => `<button class="o" id="b${p}${i}" onclick="tap(${p},${i})">${o[0]}</button>`)
       .join('');
   });
+  requestAnimationFrame(function () { fitFace(); fitAns(); });
   let t0 = Date.now();
   const b = $('bar');
   b.style.width = '100%';
