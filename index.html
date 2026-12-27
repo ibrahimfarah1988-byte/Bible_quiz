@@ -1241,7 +1241,7 @@ body.land .mode-btn{
 /* إصلاح قلب الشاشة: التدوير حول المركز */
 @media (orientation:portrait){body.land #app{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform-origin:50% 50%!important;transform:translate(-50%,-50%) rotate(90deg)!important}}
 /* إذا المحتوى أطول من الشاشة ما بينقص من فوق */
-#home,#testaments,#cats,#lvls,#mode,#intro{justify-content:safe center!important}
+#home,#testaments,#cats,#lvls,#mode,#names,#intro{justify-content:safe center!important}
 /* المستويات بعمودين بالعرض */
 body.wd #lvls.on{display:grid;grid-template-columns:repeat(2,minmax(0,320px));justify-content:center!important;align-content:safe center;justify-items:center;gap:10px 14px;padding:52px 20px 12px}
 body.wd #lvls h2{grid-column:1/-1}
@@ -1399,9 +1399,16 @@ body.land:has(#game.face2p.on) #app #rb::before{width:18px;height:18px}</style>
   <button class="back" onclick="show('home')" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;pointer-events:none"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
   <h2>اختر طريقة التحدي</h2>
   <button class="btn" onclick="pickMode(true)">لاعب ضد الكمبيوتر</button>
+  <button class="btn" onclick="openNames()">لاعبان على نفس الجوال</button>
+</div>
+
+<!-- شاشة أسماء اللاعبين -->
+<div class="scr" id="names">
+  <button class="back" onclick="show('mode')" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;pointer-events:none"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <h2>أسماء اللاعبين</h2>
   <input id="pn1" class="pname" type="text" maxlength="14" autocomplete="off" placeholder="اسم اللاعب 1" aria-label="اسم اللاعب 1">
   <input id="pn2" class="pname" type="text" maxlength="14" autocomplete="off" placeholder="اسم اللاعب 2" aria-label="اسم اللاعب 2">
-  <button class="btn" onclick="pickMode(false)">لاعبان على نفس الجوال</button>
+  <button class="btn" onclick="pickMode(false)">متابعة</button>
 </div>
 
 <!-- شاشة اللعب (نمط التحدي) -->
@@ -6347,7 +6354,7 @@ function tgSnd() {
     SG.gain.value = snOn ? 0.9 : 0;
   }
   if (snOn) {
-    if (['intro', 'home', 'testaments', 'cats', 'lvls', 'mode'].indexOf(S.cur) >= 0) playM();
+    if (['intro', 'home', 'testaments', 'cats', 'lvls', 'mode', 'names'].indexOf(S.cur) >= 0) playM();
   } else {
     MU.pause();
   }
@@ -6407,7 +6414,7 @@ function fitAns() {
 // القوائم اللي بتساع بالشاشة ما بتحتاج طبقة تمرير (هي اللي كانت تنقص وقت التدوير)
 function fitScr() {
   var e = document.querySelector('.scr.on');
-  if (!e || ['intro', 'home', 'testaments', 'cats', 'lvls', 'mode'].indexOf(e.id) < 0) return;
+  if (!e || ['intro', 'home', 'testaments', 'cats', 'lvls', 'mode', 'names'].indexOf(e.id) < 0) return;
   e.style.overflow = '';
   if (e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1) e.style.overflow = 'visible';
 }
@@ -6503,8 +6510,14 @@ function openMode(m) {
 function backFromTestaments() {
   initA();
   snd.click();
-  if (S.playMode === 'challenge') show('mode');
+  if (S.playMode === 'challenge') show(S.vs ? 'mode' : 'names');
   else show('home');
+}
+
+function openNames() {
+  initA();
+  snd.click();
+  show('names');
 }
 
 function pickMode(vs) {
@@ -7228,8 +7241,7 @@ show('intro');
 /* ===== وصف التحديث: عدّل هالأسطر مع كل تحديث، وغيّر رقم النسخة بملف sw.js =====
    كل سطر بين علامتي " " وبعده فاصلة، وبدون علامة " جوّا النص */
 var UPDATE_NOTES = [
-  "تمت إضافة عدد من الشواهد",
-  "تمت إضافة إمكانية كتابة أسماء اللاعبين في قسم التحدي",
+  "صارت كتابة أسماء اللاعبين بشاشة خاصة",
 ];
 
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
