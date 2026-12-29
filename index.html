@@ -7272,6 +7272,31 @@ var UPDATE_NOTES = [
   "ادخل على قسم الآيات وجرّبها",
 ];
 
+/* رسالة «الجديد»: بتطلع مرة وحدة كل ما تتغير UPDATE_NOTES، حتى لو اللعبة تحدّثت لحالها */
+(function () {
+  var id = JSON.stringify(UPDATE_NOTES), seen = null;
+  try { seen = localStorage.getItem('seenNotes'); } catch (e) {}
+  if (!UPDATE_NOTES.length || seen === id) return;
+  var timer = setInterval(function () {
+    // بالشاشة الأولى أو الرئيسية فقط، ومو فوق رسالة التحديث
+    if ((S.cur !== 'intro' && S.cur !== 'home') || document.getElementById('upd')) return;
+    clearInterval(timer);
+    var box = document.createElement('div');
+    box.id = 'news';
+    box.dir = 'rtl';
+    box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99998;background:#fff;color:#222;border:2px solid #c9a227;border-radius:14px;padding:12px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.35)';
+    box.innerHTML = '<div style="margin-bottom:8px">🎉 الجديد في اللعبة</div>' +
+      '<div id="news-notes" style="margin-bottom:10px;font-size:14px;white-space:pre-line;max-height:30vh;overflow:auto"></div>' +
+      '<button id="news-ok" style="padding:8px 30px;border:0;border-radius:10px;background:#c9a227;color:#fff;font:inherit">تمام</button>';
+    document.body.appendChild(box);
+    document.getElementById('news-notes').textContent = UPDATE_NOTES.map(function (n) { return '• ' + n; }).join('\n');
+    document.getElementById('news-ok').onclick = function () {
+      try { localStorage.setItem('seenNotes', id); } catch (e) {}
+      box.remove();
+    };
+  }, 700);
+})();
+
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
   var hadSW = !!navigator.serviceWorker.controller, reloading = false;
 
@@ -7921,6 +7946,12 @@ async function bible(){
   if(B){all=new Set();B.forEach(function(b){b[1].forEach(function(c){c.forEach(function(x){all.add(x);});});});}
   return B;
 }
+// بيستبعد الآية اللي بأولها أو آخرها كلمات قليلة مقطوعة عن باقيها (النص ما بينقص ولا بيتغير)
+function odd(t){
+  var p=t.trim().split(/(?<=[.؟!][»)]?)\s+/);
+  if(p.length>1&&(words(p[0]).length<=3||words(p[p.length-1]).length<=3))return true;
+  return /[.؟!،؛][»)]?\s+(\S+\s+){0,2}\S+:$/.test(t.trim());
+}
 // آية جديدة بطول بين min و max، بلا تكرار لآخر 3000 آية
 // المستويات: الكلمات من/إلى، التلميحات، أسفار القديم والجديد
 function range(a,z){var r=[];while(a<=z)r.push(a++);return r;}
@@ -7937,7 +7968,7 @@ function famous(pick){
   for(var i=0;i<a.length;i++){
     var f=a[i],old=f[0]<39;if((S.t==='o'&&!old)||(S.t==='n'&&old))continue;
     var t=B[f[0]][1][f[1]-1][f[2]-1],n=words(t).length;
-    if(n>10||seen.indexOf(t)>=0)continue;
+    if(n>10||odd(t)||seen.indexOf(t)>=0)continue;
     var o=pick?variants(t):[];if(pick&&o.length<2)continue;
     seen.push(t);save('vseen',seen.slice(-3000));
     return {t:t,o:o,b:f[0],c:f[1]-1,v:f[2],ref:B[f[0]][0]+' '+f[1]+': '+f[2]};
@@ -7953,7 +7984,7 @@ function getVerse(min,max,pick,books){
     if(bi<0)bi=Math.random()<0.5?Math.random()*39|0:39+(Math.random()*27|0);
     if(books)bi=books[Math.random()*books.length|0];
     var ch=B[bi][1],ci=Math.random()*ch.length|0,vi=Math.random()*ch[ci].length|0,t=ch[ci][vi],n=words(t).length;
-    if(n<min||n>max||(k<10000&&seen.indexOf(t)>=0))continue;
+    if(n<min||n>max||odd(t)||(k<10000&&seen.indexOf(t)>=0))continue;
     if(pick){o=variants(t);if(o.length<2)continue;}
     v={t:t,o:o,b:bi,c:ci,v:vi+1,ref:B[bi][0]+' '+(ci+1)+': '+(vi+1)};break;
   }
@@ -8045,7 +8076,7 @@ window.vGo=async function(mode,again){
   var id=++V.id;
   if(!(await bible())){alert('تعذّر فتح نص الإنجيل');return;}
   if(id!==V.id)return;
-  V={id:id,mode:mode,n:0,ok:0,streak:0,q:mode==='order'?load('vtodo').filter(function(x){var n=words(x.t).length;return (S.t==='k'||(S.t==='o')===(x.b<39))&&n>=L[LVL].min&&n<=L[LVL].max;}):[]};
+  V={id:id,mode:mode,n:0,ok:0,streak:0,q:mode==='order'?load('vtodo').filter(function(x){if(odd(x.t))return false;var n=words(x.t).length;return (S.t==='k'||(S.t==='o')===(x.b<39))&&n>=L[LVL].min&&n<=L[LVL].max;}):[]};
   $('vtitle').textContent=mode==='order'?'رتّب الآية':'اختر الآية الأصح';
   show('vgame');vNext(again);
 };
