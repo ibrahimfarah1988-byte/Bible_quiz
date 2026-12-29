@@ -1412,6 +1412,32 @@ body.land:has(#game.face2p.on) #app #rb::before{width:18px;height:18px}</style>
 </div>
 
 <!-- شاشة اللعب (نمط التحدي) -->
+<div class="scr" id="vmenu">
+  <button class="back" onclick="show('cats')" aria-label="رجوع">›</button>
+  <h2 id="vmh">قسم الآيات</h2>
+  <button class="btn" onclick="vQuiz()">مسابقة الآيات</button>
+  <button class="btn" onclick="vAsk('order')">رتّب الآية</button>
+  <button class="btn" onclick="vAsk('pick')">الآية الأصح</button>
+</div>
+<div class="scr" id="vlvl">
+  <button class="back" onclick="vMenu()" aria-label="رجوع">›</button>
+  <h2 id="vlh">اختر المستوى</h2>
+  <button class="btn" onclick="vLvl(0)">المستوى الأول · سهل</button>
+  <button class="btn" onclick="vLvl(1)">المستوى الثاني · متوسط</button>
+  <button class="btn" onclick="vLvl(2)">المستوى الثالث · متقدم</button>
+  <button class="btn" onclick="vLvl(3)">المستوى الرابع · خبير</button>
+</div>
+<div class="scr" id="vgame">
+  <button class="back" onclick="vExit()" aria-label="رجوع">›</button>
+  <div id="vbox">
+    <h2 id="vtitle"></h2>
+    <div id="vinfo"></div>
+    <button id="vsb" class="vlink" onclick="vSolved()"></button>
+    <div id="vmain"></div>
+    <div id="vtools"><button class="btn" id="vhint" onclick="vHint()">تلميح</button><button class="btn" id="vreset" onclick="vReset()">إعادة</button></div>
+    <button class="btn" id="vskip" onclick="vSkip()">تخطّي</button>
+  </div>
+</div>
 <div class="scr" id="game">
   <button class="back" onclick="clr();show('lvls')" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;pointer-events:none"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
   <button class="face-btn" id="face-btn" onclick="toggleFace()" aria-label="قلب الشاشة للاعبَين" title="قلب نصف اللاعب الثاني">
@@ -6552,6 +6578,7 @@ function pickC(c) {
   initA();
   snd.click();
   S.c = c;
+  if (c === 'v') { vMenu(); return; }
   if (S.playMode === 'challenge') show('lvls');
   else startQ();
 }
@@ -7241,7 +7268,8 @@ show('intro');
 /* ===== وصف التحديث: عدّل هالأسطر مع كل تحديث، وغيّر رقم النسخة بملف sw.js =====
    كل سطر بين علامتي " " وبعده فاصلة، وبدون علامة " جوّا النص */
 var UPDATE_NOTES = [
-  "صارت كتابة أسماء اللاعبين بشاشة خاصة",
+  "أقسام جديدة داخل «قسم الآيات»: مسابقة الآيات، ورتّب الآية، والآية الأصح",
+  "ادخل على قسم الآيات وجرّبها",
 ];
 
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
@@ -7295,6 +7323,9 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
       document.addEventListener('visibilitychange', function () {
         if (!document.hidden) reg.update().catch(function () {});
       });
+      // فحص إضافي: عند رجوع الإنترنت، وكل نص ساعة إذا ضلّت اللعبة مفتوحة
+      window.addEventListener('online', function () { reg.update().catch(function () {}); });
+      setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
     }).catch(function () {});
   });
 }
@@ -7384,6 +7415,7 @@ H4sIAAEGKWsC/7y9a3IbSZI1upWs/j3GBWgrY99iQDwF0x7KSmgJYIogCIEiC+p/vQrWbm6Gn+OvyABI
     return bytes;
   }
 
+  window.loadBib = function(){ return loadBib(); };
   async function loadBib(){
     if (BIB) return BIB;
     if (loading) return null;
@@ -7828,5 +7860,266 @@ H4sIAAEGKWsC/7y9a3IbSZI1upWs/j3GBWgrY99iQDwF0x7KSmgJYIogCIEiC+p/vQrWbm6Gn+OvyABI
 })();
 </script>
 
+<style>
+#vgame{justify-content:flex-start;padding-top:calc(62px + env(safe-area-inset-top,0))}
+#vbox{width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:12px;direction:rtl;text-align:center}
+#vmain{padding:0 10px;box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:12px}
+#vinfo,#dinfo{color:var(--gold);font-size:14px}
+#vtools{display:flex;gap:8px;width:100%;justify-content:center}#vtools .btn{width:auto;font-size:15px}
+.vzone{display:flex;flex-wrap:wrap;direction:rtl;gap:8px;justify-content:center;align-content:flex-start;min-height:52px;padding:8px;border:1.5px dashed var(--gold);border-radius:14px}
+.vw,.vopt{font-family:inherit;background:var(--card,#f6ecd2);color:var(--cardtx,#2b1510);border:2px solid #b8893a;cursor:pointer}
+.vw{border-radius:10px;padding:6px 11px;font-size:17px;touch-action:none}
+.vopt{border-radius:14px;padding:10px 12px;font-size:17px;line-height:1.7;text-align:right;direction:rtl}
+.good{border-color:#3ddc84!important;box-shadow:0 0 0 1px #3ddc84,0 0 7px 1px rgba(61,220,132,.75),0 0 14px 3px rgba(61,220,132,.3)}
+.bad{border-color:#f0525f!important;box-shadow:0 0 0 1px #f0525f,0 0 7px 1px rgba(240,82,95,.75),0 0 14px 3px rgba(240,82,95,.3)}
+.vph{display:inline-block;border:2px dashed var(--gold);border-radius:10px;background:rgba(224,181,82,.2)}
+.vw{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.vghost{position:fixed;z-index:99;pointer-events:none;margin:0;scale:1.15;box-shadow:0 8px 18px #000a}
+.vlink{font-family:inherit;background:none;border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:5px 12px;cursor:pointer;align-self:center}
+.hint{box-shadow:0 0 0 3px #ffc400,0 0 18px #ffc400}
+</style>
+<script>
+(function(){
+var SW=[['الله','الرب'],['على','في'],['من','عن'],['قال','أجاب'],['كل','جميع'],['الأرض','المسكونة'],['لأن','إذ'],['أيضا','كذلك'],['إلى','نحو'],['يسوع','المسيح'],['الناس','البشر'],['قلبك','فكرك'],['الملك','الرئيس'],['شعب','جمهور'],['بيت','مسكن'],['أقول','أخبر'],['هكذا','كذلك'],['ثم','وبعد'],['الذي','الذي قد'],['يكون','يصير'],['أمام','قدام'],['عند','لدى'],['قلب','فكر'],['ابن','عبد'],['السماء','العلاء'],['لكم','لهم'],['لك','له'],['إن','إذا'],['ما','كل ما'],['لا','لن'],['كان','صار']];
+var MAP={};SW.forEach(function(p){MAP[p[0]]=p[1];if(p[1].indexOf(' ')<0&&!MAP[p[1]])MAP[p[1]]=p[0];});
+var all=null,B=null,V={id:0},D=null;
+function el(t,c,x){var e=document.createElement(t);e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function words(t){return t.trim().split(/\s+/);}
+var EZ={'الله':'الملك','الرب':'النبي','السماء':'البحر','السماوات':'الجبال','الأرض':'المدينة','المسيح':'النبي','يسوع':'بطرس','طوبى':'ويل','الحياة':'الراحة','المحبة':'الحكمة','الإيمان':'العلم','النور':'النهار','نور':'ملح','الناس':'الشيوخ','الخبز':'الماء','قلبك':'بيتك','قلبي':'بيتي','أبي':'سيدي','الملك':'الكاهن','داود':'سليمان','موسى':'هارون','الحق':'العدل','السلام':'الفرح','الحكمة':'القوة','المساكين':'الأغنياء','الودعاء':'الأقوياء','القلب':'الفكر','أحب':'ترك','قال':'صرخ','راعي':'حارس','الصالح':'القوي'};
+var FINE=['من','عن','على','في','إلى','لأن','ثم','إن','ما','لا','لكم','لهم','لك','له','عند','كان','أيضا','هكذا'];
+var PL=1;
+function variants(t){
+  var w=words(t),out=[],idx=sh(w.map(function(_,i){return i;}));
+  function change(i,kind){
+    var m=w[i].match(/^(.*?)([،.:؛؟!»]*)$/),core=m[1],end=m[2],pre='',r;
+    var p=core.match(/^(و|ف)(.{3,})$/);
+    if(kind==='letter')return p?(p[1]==='و'?'ف':'و')+p[2]+end:null;
+    var dict=kind==='easy'?EZ:MAP;
+    if(kind==='fine'&&FINE.indexOf(p?p[2]:core)<0)return null;
+    r=dict[core];
+    if(!r&&p){r=dict[p[2]];pre=p[1];}
+    return r?pre+r+end:null;
+  }
+  var kinds=[['easy','any'],['easy','any'],['any'],['fine','letter','any']][PL];
+  kinds.forEach(function(k){
+    idx.forEach(function(i){
+      if(out.length>1)return;
+      var r=change(i,k);if(!r)return;
+      var c=w.slice();c[i]=r;var v=c.join(' ');
+      if(!all.has(v)&&out.indexOf(v)<0)out.push(v);
+    });
+  });
+  return out;
+}
+// نسخة بالذاكرة حتى يبقى العدّ شغالاً إذا منع الهاتف التخزين
+var MEM={};
+function load(k){if(!MEM[k]){try{MEM[k]=JSON.parse(localStorage.getItem(k))||[];}catch(e){MEM[k]=[];}}return MEM[k].slice();}
+function save(k,a){MEM[k]=a;try{localStorage.setItem(k,JSON.stringify(a));}catch(e){}}
+async function bible(){
+  if(B)return B;
+  B=await window.loadBib();
+  if(B){all=new Set();B.forEach(function(b){b[1].forEach(function(c){c.forEach(function(x){all.add(x);});});});}
+  return B;
+}
+// آية جديدة بطول بين min و max، بلا تكرار لآخر 3000 آية
+// المستويات: الكلمات من/إلى، التلميحات، أسفار القديم والجديد
+function range(a,z){var r=[];while(a<=z)r.push(a++);return r;}
+var L=[
+ {min:4,max:7,h:2,o:[0,18,19],n:range(39,42)},
+ {min:7,max:10,h:2,o:range(0,21),n:range(39,43)},
+ {min:10,max:13,h:3,o:range(0,38),n:range(44,56)},
+ {min:12,max:16,h:3,o:range(22,38),n:range(57,65)}
+],LVL=0;
+// آيات معروفة للمستوى الأول [سفر، إصحاح، آية]
+var FAM=[[0,1,1],[18,23,1],[18,119,105],[18,34,8],[18,51,10],[19,1,7],[19,3,5],[19,15,1],[19,16,18],[39,5,4],[39,5,5],[39,5,7],[39,5,8],[39,5,9],[39,5,14],[39,7,7],[39,11,28],[41,1,37],[41,6,31],[42,6,35],[42,8,12],[42,8,32],[42,10,11],[42,11,25],[42,14,6],[42,14,27],[42,15,14]];
+function famous(pick){
+  var seen=load('vseen'),a=sh(FAM);
+  for(var i=0;i<a.length;i++){
+    var f=a[i],old=f[0]<39;if((S.t==='o'&&!old)||(S.t==='n'&&old))continue;
+    var t=B[f[0]][1][f[1]-1][f[2]-1],n=words(t).length;
+    if(n>10||seen.indexOf(t)>=0)continue;
+    var o=pick?variants(t):[];if(pick&&o.length<2)continue;
+    seen.push(t);save('vseen',seen.slice(-3000));
+    return {t:t,o:o,b:f[0],c:f[1]-1,v:f[2],ref:B[f[0]][0]+' '+f[1]+': '+f[2]};
+  }
+}
+var PK=[[4,9],[6,11],[9,13],[11,16]],VM='order';
+window.vAsk=function(m){VM=m;snd.click();$('vlh').textContent=(m==='order'?'رتّب الآية':'الآية الأصح')+': اختر المستوى';show('vlvl');};
+window.vLvl=function(l){LVL=l;PL=l;vGo(VM);};
+function getVerse(min,max,pick,books){
+  var seen=load('vseen'),v,o=[],k=0;
+  while(k++<20000){
+    var bi=S.t==='o'?Math.random()*39|0:S.t==='n'?39+(Math.random()*27|0):-1;
+    if(bi<0)bi=Math.random()<0.5?Math.random()*39|0:39+(Math.random()*27|0);
+    if(books)bi=books[Math.random()*books.length|0];
+    var ch=B[bi][1],ci=Math.random()*ch.length|0,vi=Math.random()*ch[ci].length|0,t=ch[ci][vi],n=words(t).length;
+    if(n<min||n>max||(k<10000&&seen.indexOf(t)>=0))continue;
+    if(pick){o=variants(t);if(o.length<2)continue;}
+    v={t:t,o:o,b:bi,c:ci,v:vi+1,ref:B[bi][0]+' '+(ci+1)+': '+(vi+1)};break;
+  }
+  seen.push(v.t);save('vseen',seen.slice(-3000));return v;
+}
+// آيات لم تُحل بعد: ترجع بجولة لاحقة
+function todo(v,add){var a=load('vtodo').filter(function(x){return x.t!==v.t;});if(add)a.push({t:v.t,ref:v.ref,b:v.b,c:v.c,v:v.v,o:[]});save('vtodo',a.slice(-300));}
+function solved(v){var a=load('vsolved').filter(function(x){return x.ref!==v.ref;});a.unshift({t:v.t,ref:v.ref,b:v.b,c:v.c,v:v.v});save('vsolved',a.slice(0,500));}
+window.vMenu=function(){$('vmh').textContent='قسم الآيات';show('vmenu');};
+window.vQuiz=function(){snd.click();if(S.playMode==='challenge')show('lvls');else startQ();};
+window.vExit=function(){V.id++;snd.click();show('vlvl');};
+
+// ترتيب: كبس أو سحب
+function board(box,v,done,drag){
+  var target=words(v.t),top=el('div','vzone'),pool=el('div','vzone'),st={top:top,pool:pool,target:target,lock:false};
+  box.appendChild(top);box.appendChild(pool);
+  var mix=sh(target);if(mix.join(' ')===v.t)mix.reverse();
+  function check(){
+    var w=Array.from(top.children);w.forEach(function(x){x.classList.remove('good','bad');});
+    if(w.length!==target.length)return;
+    var good=w.map(function(x){return x.textContent;}).join(' ')===v.t;
+    w.forEach(function(x){x.classList.add(good?'good':'bad');});
+    if(good){st.lock=true;done();}else snd.bad();
+  }
+  mix.forEach(function(w){
+    var b=el('button','vw',w),x0,y0,g=null,ph=null,timer=0,down=false;
+    function turned(){return document.body.classList.contains('land')&&innerHeight>innerWidth;}
+    // إحداثيات بحسب اتجاه القراءة حتى لو الشاشة مقلوبة
+    function at(x,y){return turned()?{x:y,y:-x}:{x:x,y:y};}
+    function mid(o){var r=o.getBoundingClientRect();return at(r.left+r.width/2,r.top+r.height/2);}
+    function lift(x,y){
+      g=b.cloneNode(true);g.classList.add('vghost');document.body.appendChild(g);
+      ph=el('span','vph');ph.style.width=b.offsetWidth+'px';ph.style.height=b.offsetHeight+'px';
+      b.before(ph);b.style.display='none';move(x,y);if(navigator.vibrate)navigator.vibrate(25);
+    }
+    function move(x,y){
+      var t=turned(),gx=t?x+g.offsetHeight*.8:x,gy=t?y:y-g.offsetHeight*.8;
+      g.style.left=(gx-g.offsetWidth/2)+'px';g.style.top=(gy-g.offsetHeight/2)+'px';g.style.rotate=t?'90deg':'';
+      place(at(gx,gy));
+    }
+    // الفراغ يذهب إلى أقرب منطقة ثم أقرب سطر ثم مكانه بين الكلمات
+    function place(pt){
+      var own=mid(ph);
+      if(Math.abs(pt.x-own.x)<ph.offsetWidth/2&&Math.abs(pt.y-own.y)<ph.offsetHeight/2)return;
+      var a=mid(top),c=mid(pool),ha=top.offsetHeight/2,hc=pool.offsetHeight/2;
+      var z=Math.abs(pt.y-a.y)-ha<=Math.abs(pt.y-c.y)-hc?top:pool;
+      var list=Array.from(z.children).filter(function(o){return o!==b&&o!==ph;});
+      var ref=null;
+      if(list.length){
+        var row=list.reduce(function(m,o){return Math.abs(mid(o).y-pt.y)<Math.abs(mid(m).y-pt.y)?o:m;});
+        var ry=mid(row).y,line=list.filter(function(o){return Math.abs(mid(o).y-ry)<o.offsetHeight/2;});
+        ref=line.find(function(o){return mid(o).x<pt.x;})||null;
+        if(!ref)ref=line[line.length-1].nextElementSibling;
+      }
+      if(ref!==ph)z.insertBefore(ph,ref);
+    }
+    function end(drop){
+      clearTimeout(timer);down=false;
+      if(!g)return false;
+      if(drop)ph.replaceWith(b);else ph.remove();
+      b.style.display='';g.remove();g=ph=null;return true;
+    }
+    b.oncontextmenu=function(e){e.preventDefault();};
+    b.onpointerdown=function(e){
+      if(st.lock)return;down=true;x0=e.clientX;y0=e.clientY;b.setPointerCapture(e.pointerId);
+      if(drag)timer=setTimeout(function(){if(down)lift(x0,y0);},300);
+    };
+    b.onpointermove=function(e){
+      if(!down||!drag)return;
+      if(!g&&Math.hypot(e.clientX-x0,e.clientY-y0)>10){clearTimeout(timer);lift(e.clientX,e.clientY);}
+      if(g)move(e.clientX,e.clientY);
+    };
+    b.onpointercancel=function(){end(false);};
+    b.onpointerup=function(e){
+      if(!down)return;var dragged=end(!st.lock);
+      if(st.lock)return;
+      b.classList.remove('hint');
+      if(!dragged)(b.parentNode===pool?top:pool).appendChild(b);
+      snd.click();check();
+    };
+    pool.appendChild(b);
+  });
+  return st;
+}
+
+// ===== التدريب (المسابقة) =====
+window.vGo=async function(mode,again){
+  initA();snd.click();clr();stopM();
+  var id=++V.id;
+  if(!(await bible())){alert('تعذّر فتح نص الإنجيل');return;}
+  if(id!==V.id)return;
+  V={id:id,mode:mode,n:0,ok:0,streak:0,q:mode==='order'?load('vtodo').filter(function(x){var n=words(x.t).length;return (S.t==='k'||(S.t==='o')===(x.b<39))&&n>=L[LVL].min&&n<=L[LVL].max;}):[]};
+  $('vtitle').textContent=mode==='order'?'رتّب الآية':'اختر الآية الأصح';
+  show('vgame');vNext(again);
+};
+function info(){$('vsb').style.display=V.mode==='order'?'':'none';$('vsb').textContent='الآيات المحلولة ('+load('vsolved').length+')';$('vinfo').textContent='السؤال '+V.n+' | الصحيح '+V.ok+' | متتالية '+V.streak;}
+function link(v){
+  var r=el('button','vlink',v.ref+' 📖 افتح بالإنجيل');
+  r.onclick=async function(){await openBib();bibGo(v.b,v.c,v.v);};
+  return r;
+}
+function finish(good){
+  V.over=true;if(good&&V.mode==='order')$('vmain').appendChild(link(V.cur));
+  if(good){V.ok++;V.streak++;snd.ok();if(V.mode==='order'){solved(V.cur);todo(V.cur,false);}}else{V.streak=0;snd.bad();}
+  info();$('vtools').style.display='none';
+  var b=$('vskip');b.dir='ltr';b.textContent='التالي ➡';b.scrollIntoView({block:'nearest'});
+}
+window.vNext=function(again){
+  var v=again&&again.ref?again:(V.q.length&&V.n%3===1)?V.q.shift():(LVL===0&&famous(V.mode==='pick'))||getVerse(V.mode==='pick'?PK[LVL][0]:L[LVL].min,V.mode==='pick'?PK[LVL][1]:L[LVL].max,V.mode==='pick',S.t==='o'?L[LVL].o:S.t==='n'?L[LVL].n:L[LVL].o.concat(L[LVL].n));
+  V.cur=v;V.over=false;V.n++;V.hints=0;V.st=null;
+  if(V.mode==='order'&&!load('vsolved').some(function(x){return x.t===v.t;}))todo(v,true);
+  if(!V.done)V.done=0;
+  $('vskip').dir='rtl';$('vskip').textContent='تخطّي';V.max=V.mode==='order'&&words(v.t).length>=11?3:2;$('vhint').textContent='تلميح ('+V.max+')';
+  $('vtools').style.display=V.mode==='order'?'':'none';
+  var m=$('vmain');m.textContent='';info();
+  if(V.mode==='order'){V.st=board(m,v,function(){finish(true);},true);return;}
+  var lock=false;
+  sh([v.t].concat(v.o)).forEach(function(o){
+    var b=el('button','vopt',o);
+    b.onclick=function(){
+      if(lock)return;lock=true;
+      b.classList.add(o===v.t?'good':'bad');
+      Array.from(m.children).forEach(function(x){if(x.textContent===v.t)x.classList.add('good');});
+      Array.from(m.children).find(function(x){return x.textContent===v.t;}).after(link(v));
+      finish(o===v.t);
+    };
+    m.appendChild(b);
+  });
+};
+window.vReset=function(){var s=V.st;if(!s||s.lock)return;Array.from(s.top.children).forEach(function(x){x.classList.remove('good','bad');s.pool.appendChild(x);});};
+window.vHint=function(){
+  var s=V.st;if(!s||s.lock||V.hints>=V.max)return;
+  var t=Array.from(s.top.children),i=0;
+  while(i<t.length&&t[i].textContent===s.target[i])i++;
+  t.slice(i).forEach(function(x){x.classList.remove('bad');s.pool.appendChild(x);});
+  var w=Array.from(s.pool.children).find(function(x){return x.textContent===s.target[i];});
+  if(w){w.classList.add('hint');V.hints++;$('vhint').textContent='تلميح ('+(V.max-V.hints)+')';}
+};
+window.vSolved=function(){
+  snd.click();V.id++;
+  $('vtitle').textContent='الآيات المحلولة';$('vinfo').textContent='اضغط الشاهد لتفتحه بالإنجيل';
+  $('vtools').style.display='none';$('vsb').style.display='none';$('vskip').textContent='رجوع';
+  var m=$('vmain'),a=load('vsolved');m.textContent=a.length?'':'بعد ما في آيات محلولة.';
+  a.forEach(function(v){
+    var c=el('div','vopt',v.t),r=el('button','vw',v.ref+' 📖'),g=el('button','vw','أعد ترتيبها');
+    r.onclick=async function(){await openBib();bibGo(v.b,v.c,v.v);};
+    g.onclick=function(){vGo('order',v);};
+    c.appendChild(el('br',''));c.appendChild(r);c.appendChild(g);m.appendChild(c);
+  });
+  V.list=true;show('vgame');
+};
+var next=window.vNext;
+window.vNext=function(a){if(V.list&&$('vskip').textContent==='رجوع'){V.list=false;vGo('order');return;}  next(a);};
+window.vSkip=function(){if(!V.list&&!V.over&&V.cur)reveal();else window.vNext();};
+// تخطّي: نعرض الآية الصحيحة مع شاهدها ثم «التالي»
+function reveal(){
+  var v=V.cur,m=$('vmain');V.over=true;V.streak=0;
+  if(V.st)V.st.lock=true;
+  m.textContent='';
+  var c=el('div','vopt good',v.t);c.style.cursor='default';
+  m.appendChild(c);m.appendChild(link(v));
+  $('vtools').style.display='none';info();
+  $('vskip').dir='ltr';$('vskip').textContent='التالي ➡';
+}
+
+})();
+</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // مهم: غيّر رقم النسخة (v2 ← v3 ...) كل مرة تعدّل فيها index.html أو أي ملف تاني
 const CACHE_PREFIX = "quiz-game-";
-const CACHE_NAME = CACHE_PREFIX + "v19";
+const CACHE_NAME = CACHE_PREFIX + "v20";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -15,7 +15,11 @@ self.addEventListener("install", (event) => {
   // بدون skipWaiting: النسخة الجديدة بتستنى لحتى المستخدم يكبس "تحديث"
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(ASSETS_TO_CACHE.map((url) => new Request(url, { cache: "reload" })))
+      // index.html ضروري، والباقي إذا نقص ملف منه ما بيوقّف التحديث
+      Promise.all(ASSETS_TO_CACHE.map((url) => {
+        const added = cache.add(new Request(url, { cache: "reload" }));
+        return url === "./index.html" ? added : added.catch(() => {});
+      }))
     )
   );
 });
