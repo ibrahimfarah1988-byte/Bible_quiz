@@ -1,6 +1,6 @@
 // مهم: غيّر رقم النسخة (v2 ← v3 ...) كل مرة تعدّل فيها index.html أو أي ملف تاني
 const CACHE_PREFIX = "quiz-game-";
-const CACHE_NAME = CACHE_PREFIX + "v24";
+const CACHE_NAME = CACHE_PREFIX + "v30";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -11,8 +11,25 @@ const ASSETS_TO_CACHE = [
   "./apple-touch-icon.png"
 ];
 
+// الخط: بينحفظ بكاش منفصل ما بينمسح مع التحديثات، حتى يضل نفسه بدون إنترنت
+const FONT_CACHE = "font-amiri-v1";
+const FONT_CSS = "https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap";
+
+function saveFonts() {
+  return caches.open(FONT_CACHE).then((cache) =>
+    fetch(FONT_CSS).then((res) => {
+      if (!res.ok) return;
+      return res.clone().text().then((css) => {
+        const files = css.match(/https:\/\/fonts\.gstatic\.com[^)'"]+/g) || [];
+        return Promise.all(files.map((url) => cache.add(url))).then(() => cache.put(FONT_CSS, res));
+      });
+    })
+  ).catch(() => {});
+}
+
 self.addEventListener("install", (event) => {
   // بدون skipWaiting: النسخة الجديدة بتستنى لحتى المستخدم يكبس "تحديث"
+  event.waitUntil(saveFonts());
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       // index.html ضروري، والباقي إذا نقص ملف منه ما بيوقّف التحديث
@@ -64,6 +81,19 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(event.request.url)) {
+    event.respondWith(
+      caches.open(FONT_CACHE).then((cache) =>
+        cache.match(event.request.url).then((cached) =>
+          cached || fetch(event.request).then((res) => {
+            if (res.ok || res.type === "opaque") cache.put(event.request.url, res.clone());
+            return res;
+          })
+        )
+      )
+    );
+    return;
+  }
   event.respondWith(
     caches.open(CACHE_NAME)
       .then((cache) =>
